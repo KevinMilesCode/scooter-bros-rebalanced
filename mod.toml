@@ -1,0 +1,7 @@
+name = "Vehicle Ownership & Repair Rebalance"
+version = "0.21.11"
+description = "Chapter 1 Joey deliveries, cash repairs, garage quotes and Scooter Bros options. Optional damage-based sales. Use a spare save."
+library = "libscooter_bros.so"
+enabled = false
+abi = "1.10"
+requires = ["vise"]

@@ -1,0 +1,17 @@
+# Local builds and packages
+*.o
+*.so
+*.tar.gz
+*.zip
+/build/
+/dist/
+/target/
+
+# PengVIn session and personal files
+.pengvin/
+*.log
+/saves/
+/logs/
+/screenshots/
+.env
+.env.*
