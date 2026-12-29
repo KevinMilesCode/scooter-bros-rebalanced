@@ -68,12 +68,14 @@ struct Window {
     bool unavailable=false,hasPhoto=false,garage=false,opening=false;
     nicknames::Name nick[5]{};
     pricing::Damage health[5]{};
+    const char* registrations[5]{};
     bool same(const Window& b)const{
         if(opening||b.opening)return opening==b.opening;
         return model==b.model&&top==b.top&&unavailable==b.unavailable&&hasPhoto==b.hasPhoto&&garage==b.garage&&
             std::equal(owners,owners+5,b.owners)&&std::equal(loaded,loaded+5,b.loaded)&&
             std::equal(names,names+5,b.names)&&std::equal(nick,nick+5,b.nick)&&
-            std::equal(health,health+5,b.health);
+            std::equal(health,health+5,b.health)&&
+            std::equal(registrations,registrations+5,b.registrations);
     }
 };
 struct Bill {
@@ -91,12 +93,14 @@ struct Bill {
     bool actions=false;
     unsigned actionRow=0;
     nicknames::Name nick{};
+    const char* titleStatus=nullptr;
     uint32_t deliveryTotal()const{return base+distance;}
     uint32_t repairTotal()const{return deliveryTotal()+repair+markup;}
     uint32_t total()const{return only?deliveryTotal():repairTotal();}
     bool compare()const{return choices&&repair&&(state==available||state==funds);}
     bool same(const Bill& b)const{
-        if(!(nick==b.nick)||owner!=b.owner||loaded!=b.loaded||actions!=b.actions||actionRow!=b.actionRow)return false;
+        if(!(nick==b.nick)||owner!=b.owner||loaded!=b.loaded||actions!=b.actions||actionRow!=b.actionRow||
+           titleStatus!=b.titleStatus)return false;
         return vehicleId==b.vehicleId&&list.same(b.list)&&choices==b.choices&&only==b.only&&position==b.position&&count==b.count&&title==b.title&&condition==b.condition&&base==b.base&&distance==b.distance&&
           repair==b.repair&&markup==b.markup&&state==b.state&&focused==b.focused;
     }
@@ -205,6 +209,21 @@ struct Canvas {
                 box(x-9,y-2,18,4,0xb7b2bf,2);break;
         }
     }
+    // Place the title in the photo margin, away from the damage indicator
+    // and from the owner and cargo fields that use the end of each row.
+    static bool clean(const char* status){return status&&!std::strcmp(status,"Clean title");}
+    void registrationIcon(int x,int y,bool legal){
+        const Pixel bg=legal?mint:warning;
+        const Pixel fg=legal?deep:0x3c2117;
+        box(x-17,y-13,34,26,bg,5);
+        if(legal){
+            stroke(x-10,y,x-3,y+6,4,fg);
+            stroke(x-4,y+6,x+10,y-7,4,fg);
+        }else{
+            box(x-2,y-9,4,11,fg,2);
+            circle(x,y+7,2.5,fg);
+        }
+    }
     void selection(const Bill& b){
         type(b.list.garage?"Garage":"My vehicles",
             24,120,28,ink,317);
@@ -231,6 +250,13 @@ struct Canvas {
             box(26,148,460,230,bar,8);
             scooter(256,255,1.55);
         }
+        if(b.titleStatus){
+            const bool legal=clean(b.titleStatus);
+            const int w=legal?196:307;
+            box(36,157,w,44,page,9);
+            registrationIcon(62,179,legal);
+            type(b.titleStatus,89,188,25,legal?mint:warning,w-64);
+        }
         type(b.title,40,411,27,ink,b.vehicleId?251:432);
         idTag(b.vehicleId,411);
         const unsigned slot=b.position-1-b.list.top;
@@ -245,6 +271,10 @@ struct Canvas {
             focusRow(y,66,current);
             int end=445;
             badges(end,y+33,b.list.owners[i],b.list.loaded[i],current?focusFill:panel);
+            if(b.list.registrations[i]){
+                registrationIcon(end-18,y+33,clean(b.list.registrations[i]));
+                end-=46;
+            }
             const char* label=b.list.nick[i].text[0]?b.list.nick[i].text:b.list.names[i];
             healthMark(46,y+33,b.list.health[i]);
             type(label?label:"Vehicle",68,y+42,27,current?mint:ink,end-74,0,current);
@@ -355,13 +385,18 @@ struct Canvas {
         type(Dollars(b.total()).s,470,616,34,mint,207,2);
     }
     void service(const Bill& b){
-        int end=490;badges(end,116,b.owner,b.loaded,page);
-        if(b.vehicleId){idTag(b.vehicleId,125,end-6);end-=149;}
+        const int offset=b.titleStatus?9:0;
+        int end=490;badges(end,116-offset,b.owner,b.loaded,page);
+        if(b.vehicleId){idTag(b.vehicleId,125-offset,end-6);end-=149;}
         const bool named=b.nick.text[0];
-        type(named?b.nick.text:b.title,22,130,37,ink,end-28);
+        type(named?b.nick.text:b.title,22,130-offset,37,ink,end-28);
         const bool condition=b.state!=invalid&&b.state!=checking;
-        if(named)type(b.title,22,165,24,muted,condition?232:464,0,false);
-        if(condition)type(b.condition,named?489:22,165,24,named?mint:muted,named?215:464,named?2:0,false);
+        if(named)type(b.title,22,165-offset,24,muted,condition?232:464,0,false);
+        if(condition)type(b.condition,named?489:22,165-offset,24,named?mint:muted,named?215:464,named?2:0,false);
+        if(b.titleStatus){
+            const bool legal=clean(b.titleStatus);
+            type(legal?"Clean title  •  No plate risk":"Street registration  •  Plate risk",22,180,22,legal?mint:warning,464);
+        }
         if(b.state==invalid||b.state==checking){
             const bool check=b.state==checking;
             box(left,189,span,221,panel,12);

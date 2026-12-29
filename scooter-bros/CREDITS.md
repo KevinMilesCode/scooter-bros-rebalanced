@@ -32,11 +32,11 @@ The public VISE ABI 1.10 header in src/vise.h is covered by LICENSE-VISE.txt. Th
 
 The 329 model IDs and names in src/catalog.inc come from the local VISE vehicle_catalog.hpp (upstream/plugins/vise-menu/src). See LICENSE-VISE.txt. The base item keys are derived from the model identifiers. The read-only selection observer uses the phone message format documented in VISE upstream/core/src/game_ui.cpp.
 
-The price reader uses PengVIn’s guarded memory API and the running title's item shop. The public vehicle catalog at https://github.com/shyncf-source/gta6-runtime-hashes/blob/main/data/items/vehicles.tsv served as an independent check of base specification keys and purchase prices. No external price table is required at runtime.
+The price reader uses PengVIn’s guarded memory API and the running title's item shop. The vehicle catalog in shyncf-source’s public runtime hash tables (data/items/vehicles.tsv) served as an independent check of base specification keys and purchase prices. No external price table is required at runtime.
 
-Inventory layout references include the local Palmshift scripts/palmshift_rt.luau, Leering/PandaMart shop.rs and Save Garage engine/garage.py, engine/garagedata.py by NotHGM and contributors. All inventory access in this build is read only. The optional class metadata check uses type and field layouts described in ragetools/OpenRage crates/io/or-gta6-script/src/program/read.rs. It does not read script bodies.
+Inventory layout references include the local Palmshift scripts/palmshift_rt.luau, Leering/PandaMart shop.rs and Save Garage engine/garage.py, engine/garagedata.py by NotHGM and contributors. Carma submits inventory requests for confirmed orders and buybacks. The optional class metadata check uses type and field layouts described in ragetools/OpenRage script program reader, program/read.rs. It does not read script bodies.
 
-The Scooter Bros and garage fee keys were cross-checked with https://github.com/shyncf-source/gta6-runtime-hashes/blob/main/data/items/fees.tsv. The phone app entry and highlight events were compared with the local Garage Lens scripts/GarageLens.luau. The VISE bridge provides balance checks, garage debits, conditional repair refunds, scrap credits and temporary text overrides. The garage payment design draws on the VISE cash service and wardrobe shop example.
+The Scooter Bros and garage fee keys were cross-checked with shyncf-source’s public runtime hash tables (data/items/fees.tsv). The phone app entry and highlight events were compared with the local Garage Lens scripts/GarageLens.luau. The VISE bridge provides balance checks, garage debits, conditional repair refunds, scrap credits and temporary text overrides. The garage payment design draws on the VISE cash service and wardrobe shop example.
 
 The vehicle picture reader in src/ttpf.cpp and src/ttpf.h is the Kerosene reader from the VISE menu port. src/portrait_ids.h is the vehicle subset of its preview_data.hpp. See the notices below and LICENSE-VISE.txt for the VISE port. The vehicle list callback sequence was researched using Garage Lens by GreyTheImp and contributors. No vehicle artwork is bundled.
 # Native picture reader
@@ -132,3 +132,13 @@ The three Premium field names were cross-checked against NotHGM’s Save Garage 
 Chapter 1 uses VISE's published cash interface and wallet path, with its original license in LICENSE-VISE.txt. Coastal Auto Care coordinates were cross-checked against VISE's world POI catalog, ViceHook's interior labels and Leonida Patrol. Flying Cars provided a reference for the phone event layout. The contact sequence, personal Ganado handoff and separate free and paid text IDs were identified on the local game build. No game data or save is included.
 
 NotHGM’s Save Garage documentation in engine/vehiclenames.py and engine/garage.py identifies the NameOptions1 and NameOptions2 save columns and the two vehicle nickname label ranges. The phone reads the game’s own labels through VISE::_GET_TEXT_LABEL. No Save Garage code or word list is included.
+
+## Carma
+
+Stock prices, showroom paint colors and empty-vehicle seating were measured on title build 1.0.2.1. The base kit IDs were checked against Kerosene’s vehicle_parts.txt and live Carma registrations on this build. The image loader reads the player’s local installation. No game portraits are bundled. Thanks to NotHGM for Save Garage, whose Studio model and handling fields, trunk documentation and Wyman story records helped cross-check the vehicle facts. No save editor code is included. The original edition IDs for Wyman’s cars use Garage Lens data under LICENSE-Garage-Lens.txt.
+
+The registration list was cross-checked against the FAM Tools vehicle directory, Leonida Racing and published player registration reports. A listed stock value alone does not qualify a vehicle for sale.
+
+Capacity cross-checks included [Leonida Racing](https://leonidaracing.com/cars/how-we-measure/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), Dexerto’s vehicle storage table and WAiNK’s observations reported by All Things How. Model names were matched to the local catalog. Seat counts use the empty in-game vehicle, including when a public listing differs. The Carma trunk figure describes cargo slots on the purchased vehicle. The player’s existing vehicle can differ.
+
+The fictional checkout uses whole dollars and an inclusive price. Its tax lines are inspired by the Florida Department of Revenue’s [sales tax](https://floridarevenue.com/taxes/taxesfees/Pages/sales_tax.aspx), [surtax cap](https://floridarevenue.com/taxes/taxesfees/Pages/discretionary.aspx) and [Miami-Dade rate](https://floridarevenue.com/forms_library/current/dr15dss_26.pdf).

@@ -1,3 +1,5 @@
+#include <chrono>
+#include <iterator>
 #include "scooter_focus.h"
 #include "stored.h"
 #include "performance.h"
@@ -53,8 +55,37 @@ nicknames::Name serviceName(scooter::Identity id){
 #include "registry.h"
 #include "scrap.h"
 #include "resale.h"
+namespace dealer {void observeGrant(uintptr_t,U,const U*,uint32_t,const U*);}
 #include "watch.h"
 #include "receipt.h"
+#include "dealer_catalog.h"
+#include "dealer_native.h"
+#include "dealer_exceptions.h"
+#include "dealer_rewards.h"
+#include "dealer_order.h"
+// VISE owns the objective slot and refuses when a story objective is in it.
+// Queue once from the confirmed wanted transition for the next script callback.
+bool alertPending=false;
+void plateNotice(){alertPending=true;}
+bool objectiveNotice(const char* reason){
+    auto* h=bank::bridge.load();
+    vise_native_ctx_v1 data{};
+    data.size=sizeof data;data.arg_count=2;
+    data.args[0]=U(reason);data.args[1]=6000;
+    return h&&h->invoke_native(h->ctx,0x564953454F424A31ULL,&data)==VISE_OK&&
+       data.return_count&&data.returns[0];
+}
+void explainPlate(){
+    if(!alertPending)return;
+    alertPending=false;
+    if(session::stale()||!freeRoam())return;
+    static constexpr char reason[]="Police flagged your street-registered plate.";
+    if(objectiveNotice(reason))perf.note("PatrolV2 plate objective displayed");
+    else show("%s",reason);
+}
+#include "patrol.h"
+#include "patrol_driver.h"
+#include "market.h"
 
 struct CaptureState {
     double until=0,next=0;
@@ -102,6 +133,8 @@ struct CaptureState {
 } capture;
 
 void reset() noexcept {
+    alertPending=false;
+    dealer::resetGrants();patrol::reset();patrol::resetDriver();market::account.reset();
     if(salesLive)saleWatches(false,true);
     garageList::opening.clear();
     salvage::counter={};
@@ -159,8 +192,8 @@ void sample(uint32_t frame,bool trace) noexcept {
         rate={};
     }
     if(checkout.address){
-        const bool namePage=handset.renaming==checkout.id.serial&&focus.page()==0xe73ebaec&&
-            focus.field(0xd0/4)==checkout.id.serial;
+        const bool namePage=handset.renaming==checkout.id.serial&&
+            focus.editingName(checkout.id,checkout.address);
         if(!focus.bound()||(!namePage&&focus.identity().serial!=checkout.id.serial))checkout={};
         else if(namePage){checkout.selected=elapsed;checkout.ready=false;}
         else if(focus.page()==0xb05c3242&&(checkout.observed||elapsed-checkout.selected>2))checkout.restore();
@@ -235,6 +268,7 @@ void tick(uintptr_t, uint32_t frame, double dt, bool ready) noexcept {
     standardFee::state.restore();
     if(!ready||!std::isfinite(dt)||dt<=0||dt>1.){
         if(!ready)handset.hide();
+        if(market::available)patrol::drive(0,0,dt);
         shop::garage.close();
         // A paused phone may survive an interrupted tick. Retain its order
         // guard until a fresh sample, a real save transition or an exit.
@@ -243,6 +277,7 @@ void tick(uintptr_t, uint32_t frame, double dt, bool ready) noexcept {
         return;
     }
     if (!api->config.get_bool(api->config.ctx, enabled)) {
+        if(market::available)dealerui::tick(market::account.info,false);
         checkout.restore();
         if (perf.enabled) { perf.flush(true); perf.enabled=false; }
         reset();
@@ -304,6 +339,12 @@ void tick(uintptr_t, uint32_t frame, double dt, bool ready) noexcept {
         resale::shopPanel.tick();
     }
     registry::app.tick();
+    market::account.tick();
+    auto& config=api->config;
+    if(market::checks&&market::chance&&market::available){
+        auto mode=config.get_choice(config.ctx,market::checks);
+        patrol::drive(mode,std::clamp<int64_t>(config.get_int(config.ctx,market::chance),0,100),dt);
+    }
     auto& list=garageList::list;
     if(list.open&&useApp()&&(focus.listPage()||(!list.count&&elapsed<list.captureUntil))){
         // Trunk and ownership badges used to wait for each 50ms UI sample.
@@ -329,8 +370,9 @@ void tick(uintptr_t, uint32_t frame, double dt, bool ready) noexcept {
 }
 void shutdown(uintptr_t user) noexcept {
     tracking=false;
+    if(market::available){dealerui::shutdown();market::available=false;}
     if(api->natives.on_script_thread())checkout.restore();
-    watches(false);portraits::cache.stop();
+    dealer::watchGrants(false);watches(false);portraits::cache.stop();
     registry::app.reset();session::stop();
     report(0,true);
     bank::stop(nullptr);
@@ -350,6 +392,8 @@ void bank::dispatch(void*,double){
         if(focus.bound()&&labels.resolve(bank::textLabel))remaining=0;
     }
     if(active)registry::app.bankTick();
+    if(active)market::account.settle();
+    if(active)explainPlate();
     if(active&&shop::stationDisabled())shop::garage.settle();
     if(active&&api->config.get_bool(api->config.ctx,recording)){
         if(useApp())receipt.observe();else receipt={};
@@ -381,9 +425,16 @@ bool pengvin_mod_entry(const pengvin_host_api_t* h, pengvin_mod_callbacks_t* cb)
     portraits::cache.start(h->title_dir);
     bank::attach(h);
     session::install();
+    handset.serviceVehicle=+[](scooter::Identity id)->const fleet::Vehicle* {
+        const auto& lookup=rate.ownership.search;
+        return rate.matches(id)&&lookup.unique()&&lookup.result.matches(id)?&lookup.result:nullptr;
+    };
+    market::install();
+    if(market::available)cb->overlay=dealerui::overlay;
+    dealer::watchGrants(true);
     watches(true);
     cb->tick=tick;
     cb->shutdown=shutdown;
-    h->log(h->ctx,PENGVIN_LOG_INFO,PENGVIN_UTF8_LIT(MOD_LABEL " ready. Joey, garage payments, Scooter Bros and Premium returns."));
+    h->log(h->ctx,PENGVIN_LOG_INFO,PENGVIN_UTF8_LIT(MOD_LABEL " ready. Carma, Joey, garage payments and Scooter Bros."));
     return true;
 }

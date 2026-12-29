@@ -5,26 +5,26 @@
     {
       "id": "scooter-bros",
       "name": "Vehicle Ownership Rebalanced",
-      "version": "0.23.3",
+      "version": "0.24.3",
       "added": "2026-12-29T00:28:18Z",
-      "updated": "2026-12-29T00:48:51Z",
+      "updated": "2026-12-29T06:57:04Z",
       "author": "KevinMilesCode",
       "category": "Gameplay",
-      "summary": "Choose delivery only or delivery with repairs in Scooter Bros. Pay for garage repairs by model and damage, and register supported finds at standard fees.",
-      "description": "Check condition markers in My vehicles. Use Left or Right on Request to compare BuckMe totals. Scooter Bros adds 20% to the repair only. Members can return Premium for $12,500 and lose unused credits, or back out and keep it. Impounds require pickup. Joey’s paid Chapter 1 repairs cost half the garage bill in cash. His verified deliveries retain damage. Later garages use BuckMe first, then cash. Gas stations sell fuel only. Standard registration fees apply to 67 supported editions. Optional damage-based sales affect supported shop menus only and start off. Open the mod menu to check a repair estimate, enable automatic estimates or adjust logs and phone timing.",
+      "summary": "Buy clean-title vehicles in Carma, choose delivery or repairs in Scooter Bros, and pay garage bills based on the vehicle and its damage.",
+      "description": "Compare 154 cars and motorcycles, choose a finish and buy with BuckMe for a free bay in a purchased garage. Carma offers buybacks and shared rewards. A clear rear plate can expose a street registration to police. Adjust checks in the mod menu. Scooter Bros shows vehicle condition and both delivery totals when available. Impounds require pickup. Joey charges half for paid repairs in Chapter 1. Gas stations sell fuel only. Standard fees apply to 67 discounted editions. Optional damage deductions affect supported shop sale menus only and start off.",
       "library": "libscooter_bros.so",
       "requires": [
         "vise"
       ],
       "hotkeys": "Use the normal phone and shop controls. No extra hotkeys.",
-      "notes": "GTA VI story mode 1.0.2.1, Linux x86-64, PengVIn ABI 1.10, native PengVIn VISE and libcairo.so.2. Back up your save first. Payments, sales, registration and Premium returns persist. Avoid overlapping phone and garage mods. Crash deformation may differ. Phone layout, condition and nickname display, general mod shops, physical controller input, first free Joey visit and real impound pickup still need in-game checks. Personal use only. Redistribution requires permission from KevinMilesCode.",
+      "notes": "Story mode 1.0.2.1, Linux x86-64, PengVIn ABI 1.10, native VISE and libcairo.so.2. Make a separate save and keep PengVIn save data with it. Payments, sales, registrations and Scooter Bros Premium refunds persist. Wait for settlement before switching, saving or closing. Avoid overlapping phone and shop mods. Dents can change on delivery. Six expensive vehicles exceeded the test save’s BuckMe limit. Personal use only. Redistribution requires permission from KevinMilesCode.",
       "upstream": "https://github.com/KevinMilesCode/scooter-bros-rebalanced",
       "prebuilt": {
         "repo": "KevinMilesCode/scooter-bros-rebalanced",
-        "tag": "v0.23.3",
-        "asset": "scooter-bros-0.23.3-linux-x86_64.tar.gz",
-        "sha256": "35d0236d8065ab243b09e7ed55b5d386f271710a508f01949ef6a0f34424d632",
-        "size": 238295
+        "tag": "v0.24.3",
+        "asset": "scooter-bros-0.24.3-linux-x86_64.tar.gz",
+        "sha256": "254dd873bb4fa2e150d1f1f80b2e4bf5bec99c4d7776ee5c35e58a0d709be609",
+        "size": 361736
       }
     }
   ],

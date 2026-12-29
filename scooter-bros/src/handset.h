@@ -7,6 +7,7 @@ nicknames::Name vehicleName(const fleet::Vehicle* vehicle){
     return labels.read(vehicle->setup.nameFirst(),vehicle->setup.nameSecond());
 }
 nicknames::Name serviceName(scooter::Identity id);
+const char* titleLabel(const fleet::Vehicle& vehicle);
 struct Handset {
     std::atomic<uint64_t> target{};
     uint64_t handle=0,painted=0;
@@ -16,6 +17,19 @@ struct Handset {
     uint32_t renaming=0;
     bool namePageSeen=false;
     scooter::Identity entered{};
+    const fleet::Vehicle* (*serviceVehicle)(scooter::Identity)=nullptr;
+    struct SelectedTitle {
+        fleet::Vehicle vehicle{};
+        uint64_t epoch=UINT64_MAX;
+        const char* text=nullptr;
+        const char* read(const fleet::Vehicle* selected,scooter::Identity id){
+            if(!selected||!selected->matches(id)||session::stale()){*this={};return nullptr;}
+            if(epoch!=session::applied||!vehicle.same(*selected)){
+                vehicle=*selected;epoch=session::applied;text=titleLabel(vehicle);
+            }
+            return text;
+        }
+    } selectedTitle,rowTitles[5];
     void highlight(unsigned row){
         serviceRow=row;focused=row==0;remaining=0;
     }
@@ -46,7 +60,7 @@ struct Handset {
             pengvin_screen_paint_t p{};p.size=sizeof p;p.screen=painted;
             api->screens.paint(api->screens.ctx,handle,&p);
         }
-        painted=0;serial=0;previous={};focused=true;
+        painted=0;serial=0;previous={};focused=true;selectedTitle={};for(auto& t:rowTitles)t={};
     }
     void stop(){
         hide();
@@ -56,12 +70,16 @@ struct Handset {
     bool display(uint32_t record,invoice::Bill bill){
         const auto screen=target.load();
         if(!screen||!handle)return false;
+        if(bill.state!=invoice::picker)bill.titleStatus=nullptr;
         if(focus.onService()&&focus.identity().serial==record){
             if(bill.state!=invoice::sending){
                 const auto id=focus.identity();
                 bill.nick=serviceName(id);
+                const fleet::Vehicle* registered=nullptr;
                 if(id.valid()&&garageList::list.open)
-                    garageList::list.registration(id.model,id,bill.loaded);
+                    registered=garageList::list.registration(id.model,id,bill.loaded);
+                const auto* reviewed=id.valid()&&serviceVehicle?serviceVehicle(id):nullptr;
+                bill.titleStatus=selectedTitle.read(reviewed?reviewed:registered,id);
             }
             bill.owner=scooter::designation(focus.field(0xd4/4));
             if(renaming==record&&namePageSeen){highlight(3);renaming=0;namePageSeen=false;}
@@ -142,6 +160,7 @@ struct Handset {
         if(twins)bill.vehicleId=id.serial;
         view.model=modelId;view.unavailable=unavailable;view.garage=valid&&section==2;
         view.top=n<=5||pos<3?0:std::min(n-5,pos-2);
+        const fleet::Vehicle* selected=nullptr;
         for(unsigned i=0;i<5&&i+view.top<n;i++){
             const auto index=list.nativeRow(i+view.top);
             auto* other=catalog(list.rows[index]);
@@ -152,11 +171,21 @@ struct Handset {
             auto* vehicle=list.registration(list.rows[index],identity,loaded);
             view.health[i]=index==rawRow&&!active?Damage::unknown:
                 list.condition(vehicle,index);
-            if(vehicle)view.nick[i]=vehicleName(vehicle);
+            if(vehicle){
+                view.nick[i]=vehicleName(vehicle);
+                // registration() rejects ambiguous unvisited twins. Cache each
+                // displayed row against its full registration and story epoch.
+                auto& t=rowTitles[i];
+                if(!session::stale()&&(t.epoch!=session::applied||!vehicle->same(t.vehicle))){
+                    t.vehicle=*vehicle;t.epoch=session::applied;t.text=titleLabel(*vehicle);
+                }
+                if(!session::stale()&&(!active||vehicle->matches(id)))view.registrations[i]=t.text;
+            }
             if(vehicle&&vehicle->site==fleet::Site::personal)
                 view.owners[i]=scooter::designation(vehicle->setup.fields[4]);
             view.loaded[i]=loaded;
             if(active){
+                selected=vehicle;
                 bill.owner=view.owners[i]=scooter::designation(focus.field(0xd4/4));
                 bill.loaded=loaded;
                 bill.nick=view.nick[i];
@@ -166,6 +195,7 @@ struct Handset {
                 }
             }
         }
+        bill.titleStatus=selectedTitle.read(selected,id);
         focused=true;serviceRow=0;renaming=0;namePageSeen=false;
         const bool shown=display(valid?id.serial:0,bill);
         if(valid&&shown&&list.assembled&&list.warmed!=modelId){

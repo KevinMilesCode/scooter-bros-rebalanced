@@ -8,6 +8,8 @@ struct Roster {
     Word owner=0;
     Vehicle cars[limit]{};
     Guid parents[limit]{};
+    struct Location {Word container=0,property=0,collection=0,kind=0;};
+    Location locations[limit]{};
     unsigned size=0,parentCount=0;
     bool complete=false,partial=false;
     bool ready()const{return complete&&!partial&&root.valid()&&owner&&owner!=UINT32_MAX&&parentCount;}
@@ -15,8 +17,9 @@ struct Roster {
         for(unsigned i=0;i<parentCount;i++)if(parents[i]==id)return true;
         return false;
     }
-    void addParent(Guid id){
+    void addParent(Guid id,Word container=0,Word property=0,Word collection=0,Word kind=0){
         if(!id.valid()||parentCount==limit||hasParent(id)){partial=true;return;}
+        locations[parentCount]={container,property,collection,kind};
         parents[parentCount++]=id;
     }
     const Vehicle* find(Guid id)const{

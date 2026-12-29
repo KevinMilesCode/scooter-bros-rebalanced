@@ -223,7 +223,7 @@ struct Search {
                 if(row.slot!=0x8d67a626&&row.slot!=0xbbaa729f)continue;
             }else if(depth==4&&row.slot==0x48c26615)next.vehicles=true;
             else continue;
-            if(next.vehicles)roster.addParent(next.guid);
+            if(next.vehicles)roster.addParent(next.guid,next.item,next.property,next.collection,node.slot);
             stack[depth++]=next;
         }
     }

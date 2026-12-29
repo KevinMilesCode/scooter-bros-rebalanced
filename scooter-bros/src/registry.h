@@ -226,6 +226,9 @@ struct Registry {
             const int cash=bank::balance();
             if(cash<0||cash==creditBefore)return;
             if(cash!=creditBefore+due){creditUnconfirmed();return;}
+            // The exact vehicle and its attachments were absent on both
+            // removal checks. Retire any Carma receipt, keeping lifetime spend.
+            session::change(titles::identity(car),false,generation);
             creditPending=sent=false;creditBefore=-1;
             if(salePrice){
 

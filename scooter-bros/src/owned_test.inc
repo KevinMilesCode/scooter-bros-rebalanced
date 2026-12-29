@@ -38,6 +38,22 @@
     edited=special;edited.setup.fields[5]++;assert(!edited.matches(selected));
     edited=special;edited.row.item++;assert(!edited.matches(selected));
     puts("PASS  original preset mismatch, exact identity and changed snapshot rejected");
+    // Exercise the snapshot independently of the native phone row count.
+    {
+        auto full=scan.roster;
+        auto car=full.cars[0];
+        auto append=[&](unsigned i){
+            car.row.guid=inv.guid(i);
+            car.setup.fields[5]=i;car.setup.fields[8]=i+1000;
+            car.row.slot=i;
+            full.add(car);
+        };
+        for(unsigned i=0;i<Roster::limit-2;++i)append(100+i);
+        assert(full.ready()&&full.size==Roster::limit);
+        append(100+Roster::limit);
+        assert(full.partial&&!full.ready()&&full.size==Roster::limit&&!full.consistent(full));
+        puts("PASS  full ownership snapshot accepted, one extra vehicle blocks partial roster use");
+    }
     auto before=scan.roster;
     auto after=before;
     assert(before.consistent(after));std::swap(after.cars[0],after.cars[1]);

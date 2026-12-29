@@ -146,7 +146,10 @@ void watches(bool install){
     group(1,&membership::registration,&membership::handle,52,membership::observe,nullptr);
     if(!install)saleWatches(false,true);
     group(3,garageList::lookups,garageList::handles,41,garageList::before,garageList::after);
-    group(3,delivery::hooks,delivery::handles,38,delivery::apply,joey::vehicle);
+    group(3,delivery::hooks,delivery::handles,38,delivery::apply,
+        [](uintptr_t i,U hash,const U* args,uint32_t n,const U* out){
+            joey::vehicle(i,hash,args,n,out);dealer::observeGrant(i,hash,args,n,out);
+        });
     group(1,&joey::kept,&joey::handle,53,nullptr,joey::vehicle);
     group(shop::count,shop::native,shop::handles,28,
         +[](uintptr_t i,U h,const U* a,uint32_t n,U* out){

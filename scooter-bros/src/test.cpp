@@ -245,6 +245,7 @@ int main() {
         if(str(key)=="allow_payment"){assert(!v);return 4;}
         if(str(key)=="replace_app")return 12;
         if(str(key)=="shop_repairs"){assert(v);return 13;}
+        if(str(key)=="carma"){assert(v);return 16;}
         if(str(key)=="standard_registration"){assert(v);return 15;}
         if(str(key)=="condition_sales"){assert(!v);return 14;}
         if(str(key)=="estimates")return 5;
@@ -257,6 +258,7 @@ int main() {
     h.config.get_bool=[](uintptr_t,uint32_t k){return k==15?true:k==14?saleOptIn:k==13?shopActive:k==12?replacement:k==11?logOn:k==1?active:k==4?fixture::allow:timing;};
     h.config.register_int=[](uintptr_t,pengvin_utf8_t key,pengvin_utf8_t,pengvin_utf8_t,int64_t v,
                              int64_t lo,int64_t hi,int64_t step,pengvin_config_int_fn,uintptr_t)->uint32_t {
+        if(str(key)=="plate_chance"){assert(v==5);return 17;}
         if(str(key)=="trial_stock")return 6;
         assert(str(key)=="sample_ms" && lo<=v && hi>=v && step>0);
         return 3;

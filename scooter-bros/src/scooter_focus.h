@@ -210,6 +210,15 @@ class Focus {
     uint32_t count() const{return activePage==listId?options:0;}
     uint32_t page() const { return activePage; }
     uint32_t field(unsigned i) const { return activePage&&i<96?candidate[i]:UINT32_MAX; }
+    // The two word lists are a separate screen nested inside Rename.
+    // Neither page exposes a selectable car or authorizes a Request.
+    bool editingName(const Identity& id,uintptr_t app)const{
+        if(!app||owner!=app||!id.valid()||
+           (activePage!=0xe73ebaec&&activePage!=0x9004aaed))return false;
+        const uint64_t model=field(0xe8/4)|(uint64_t(field(0xec/4))<<32);
+        return field(0xd0/4)==id.serial&&model==id.model&&
+            field(0x100/4)==id.variant&&field(0x104/4)==id.saveKey;
+    }
     bool onService() const { return current.valid() && service; }
     Identity identity() const { return current; }
     void reset() {

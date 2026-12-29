@@ -1,4 +1,4 @@
-// Kerosene - TTPF picture reader: one texture of GTA VI's loose RDS5 texture stores (data\ttdb\ui\ttdb_ui.ttpf, the
+// Kerosene - TTPF picture reader: one texture from the loose RDS5 texture stores (data\ttdb\ui\ttdb_ui.ttpf, the
 // UI pictures such as GRID_SML_L_VEH_<MODEL>, the vehicle pictures), decoded in memory to BGRA pixels.
 //
 // open() reads the store's header, chunk table and ETPF texture index once (~335 KB for ttdb_ui.ttpf) and keeps the

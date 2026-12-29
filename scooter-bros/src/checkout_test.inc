@@ -191,9 +191,14 @@
         put(8,0u);step();choose(0xe15de0a1);openList();
         put(0xfc,0u);put(0x120,0u);step();choose(0x2550b557);servicePage(false);step();
         toolRow(3);put(0x310,0xe73ebaecu);step();step();
+        // Each word opens a nested chooser before returning to Rename.
+        for(unsigned slot=0;slot<2;++slot){
+            put(0x310,0x9004aaedu);step();step();
+            put(0x310,0xe73ebaecu);step();step();
+        }
         put(0x618,0x18da80adu);put(0x61c,0xf476ce8cu);
         messages.clear();servicePage(false);step();step();
-        says("action=3 named=1");assert(nameCalls==2&&balance==50000&&!charges);
+        says("action=3 named=1");says("record=8 total=101 state=1 selected=0");assert(nameCalls==2&&balance==50000&&!charges);
         choose(0x728e4b44);put(0x310,0xb05c3242u);messages.clear();
         for(int i=0;i<6;i++)step();
         says("VehiclePageV1 record=8");says("named=1");
@@ -202,6 +207,17 @@
         assert(!charges&&balance==50000);
         puts("PASS  native Rename returns to the same row, label lookup in VISE tick, picker refresh and no name on wrong registration");
     }
+    // A changed vehicle during the chooser invalidates the quote, even
+    // if the first vehicle is back when the service page is redrawn.
+    for(unsigned offset:{0xd0u,0xe8u,0x100u,0x104u}){
+        cleanReview();toolRow(3);put(0x310,0xe73ebaecu);step();
+        const auto old=word(offset);
+        put(0x310,0x9004aaedu);put(offset,old+1u);step();
+        put(offset,old);put(0x310,0xe73ebaecu);step();
+        messages.clear();servicePage(false);step();says("record=8 total=0 state=3");
+        choose(0x07d79629);assert(word(0x508)==0x728e4b44&&!charges&&balance==50000);
+    }
+    puts("PASS  a changed registration inside the word chooser invalidates the original order");
     for(unsigned row:{1u,2u,3u}){
         cleanReview();toolRow(row);
         assert(word(0x508)==(row==1?0x728e4b44u:0xaf0b18d6u)&&balance==50000);

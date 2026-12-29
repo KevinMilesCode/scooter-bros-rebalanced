@@ -319,7 +319,7 @@ void prepare(pengvin_host_api_t& h){
     h.natives.invoke=invoke;
     h.natives.script_thread=[](){return caller;};
     h.saves.watch=[](uintptr_t,const pengvin_save_watcher_t* w,uintptr_t)->U{
-        assert(!watching&&w&&w->on_read&&!w->on_write&&!w->on_write_done);
+        assert(!watching&&w&&w->on_read&&w->on_write&&w->on_write_done);
         saves=*w;watching=true;return 912;
     };
     h.saves.unwatch=[](uintptr_t,U handle){assert(watching&&handle==912);watching=false;return true;};

@@ -11,7 +11,7 @@ inline vise_status_t start(const vise_host_api_v1* h,vise_plugin_info_v1* p) {
     if(!p||!h||h->size<sizeof(*h)||h->abi_major!=1||h->abi_minor<10||!h->invoke_native||!h->register_tick)
         return VISE_ERR_ABI_MISMATCH;
     static constexpr char name[]="Vehicle Ownership Rebalanced";
-    static constexpr char version[]="0.23.3";
+    static constexpr char version[]="0.24.3";
     *p={sizeof(*p),1,10,{name,sizeof(name)-1},{version,sizeof(version)-1},{"",0}};
     vise_handle_t handle{};
     if(h->register_tick(h->ctx,dispatch,nullptr,&handle)!=VISE_OK)return VISE_ERR_UNAVAILABLE;
