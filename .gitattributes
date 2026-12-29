@@ -1,0 +1,3 @@
+*.png binary
+# Keep the original Windows line endings of the third-party notice.
+scooter-bros/LICENSE-Garage-Lens.txt -text whitespace=cr-at-eol

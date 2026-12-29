@@ -21,6 +21,23 @@
         query[0]=0xaf278d96u;assert(!call(slot,query,n,result));
     }
     step();says("StationV1 repair service denied");
+    // The same priced format is used for refueling. Only a proven
+    // tune-up may lose the suffix. No shared text arguments are mutated.
+    uint64_t caption[]={0,0x801c6bfa,arena+0xb00};
+    put(0xb08,2u);put(0xb0c,2u);put(0xb10,8u);
+    put(0xb28,arena+0xb38);put(0xb30,arena+0xb48);put(0xb50,29u);
+    for(uint32_t item:{0xc791951bu,0x598ef90au,0xaf278d96u}){
+        put(0xb40,item);assert(!call(29,caption,3,result));
+    }
+    put(0xb40,0xc0381474u);
+    const auto writesBefore=writeCount;
+    assert(call(29,caption,3,result)&&result==arena+0xbf0&&writesBefore==writeCount);
+    assert(!call(29,caption,2,result)&&!call(28,caption,3,result));
+    put(0xb08,1u);assert(!call(29,caption,3,result));put(0xb08,2u);
+    put(0xb30,UINT64_MAX);assert(!call(29,caption,3,result));put(0xb30,arena+0xb48);
+    script=false;assert(!call(29,caption,3,result));script=true;
+    shopActive=false;assert(!call(29,caption,3,result));shopActive=true;
+    puts("PASS  price hidden only on the disabled pump service, fuel text and arguments untouched");
     uint64_t prompt[]={99,0xd9a9b57c};
     assert(!call(31,prompt,2,result));assert(call(33,prompt,1,result)&&result==0);
     prompt[1]=0xe809fc38;assert(!call(31,prompt,2,result));assert(!call(33,prompt,1,result));
@@ -212,7 +229,17 @@
     keyboardPay();advance(4);assert(pocket==200&&pocketDebits==1&&bankReads==beforeReads);
     assert(screen.find("$125 short")!=std::string::npos);
     puts("PASS  Joey free repair and paid review interruption, retained paid guard, cash only, 50% off, limited wallet");
-    atCoastal=false;chapterHash=0x12345678;value=25500;
+    // Keep the same shop, vehicle value and moderate condition. The
+    // Chapter 1 rate must expire even if the player never changes garages.
+    chapterHash=0x12345678;
+    visit(.76f,6502);nativePrompt(0x2e685953);advance(2);
+    assert(atCoastal&&value==26000&&screen.find("Chapter 1")==std::string::npos);
+    assert(screen.find("$650")!=std::string::npos&&screen.find("BuckMe")!=std::string::npos);
+    visit(.95f,6502);nativePrompt(0x2e685953);advance(2);
+    assert(screen.find("$195")!=std::string::npos&&screen.find("Chapter 1")==std::string::npos);
+    assert(garageDebits==beforeDebits&&pocketDebits==1&&pocket==200);
+    puts("PASS  Coastal Auto Care loses the discount after Chapter 1, $325 becomes $650 and minor damage costs $195");
+    atCoastal=false;value=25500;
     visit(.76f,500);assert(screen.find("BuckMe $500  +  Cash $138")!=std::string::npos);
     review();balance=550;advance(2);padButtons=PENGVIN_PAD_A;step();padButtons=0;advance(2);
     assert(pocket==200&&pocketDebits==1&&garageDebits==beforeDebits);

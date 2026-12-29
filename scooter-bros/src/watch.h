@@ -159,12 +159,20 @@ void watches(bool install){
             shop::row::localized(i,h,a,n,out);
         });
     group(shop::row::count,shop::row::calls,shop::row::handles,44,shop::row::before,nullptr);
+    group(1,&standardFee::kitQuery,&standardFee::kitHandle,56,nullptr,
+        +[](uintptr_t,U,const U* a,uint32_t n,const U* out){standardFee::state.kit(a,out,n);});
     group(purchase::count,purchase::commits,purchase::handles,6,
-        +[](uintptr_t i,U h,const U* a,uint32_t n,U* out){return purchase::check(i-6,h,a,n,out);},
-        nullptr);
+        +[](uintptr_t i,U h,const U* a,uint32_t n,U* out){
+            if(i==7&&standardFee::state.commit(a,n,out))return true;
+            return purchase::check(i-6,h,a,n,out);
+        },+[](uintptr_t i,U,const U*,uint32_t,const U*){if(i==7)standardFee::state.restore();});
     group(route::Count,route::names,route::handles,10,
         +[](uintptr_t i,U h,const U* a,uint32_t n,U* out){return route::before(i-10,h,a,n,out);},
-        +[](uintptr_t i,U h,const U* a,uint32_t n,const U* out){route::after(i-10,h,a,n,out);});
+        +[](uintptr_t i,U h,const U* a,uint32_t n,const U* out){
+            if((i==10+route::CostIndex||i==10+route::ShopCost)&&route::handles[route::CostIndex]&&route::handles[route::ShopCost])
+                standardFee::state.quote(a,n,out);
+            route::after(i-10,h,a,n,out);
+        });
     static U navHandles[3]{};
     static constexpr U nav[]={0xfa1dbfbd03c82a74,0x60c8b2411c930723,0x0b7137c67175dc96};
     group(3,nav,navHandles,25,

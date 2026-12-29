@@ -1,3 +1,4 @@
+#include "version.h"
 namespace fixture {
 using U=uint64_t;
 vise_tick_fn dispatch=nullptr;
@@ -37,12 +38,14 @@ unsigned greyRows=0,fitCalls=0;
 uint32_t mounted[2]={0xd34c67,0xf6f10845};
 unsigned blockedPad=0,blockedEnter=0,presses=0,releases=0;
 int paintedRow=-1;
+unsigned nameCalls=0;
+int activeOption=0;
 unsigned navBlocks=0,controlTaps=0;uint32_t controlKey=0;
 uint32_t shop=0,damage=2,method=0;
 float health=.7f;
 vise_host_api_v1 vise{};
 pengvin_config_button_fn push[12]{};
-pengvin_native_watch_desc_t watch[56]{};
+pengvin_native_watch_desc_t watch[57]{};
 int unwatch=0,installedWatches=0;
 bool failSaleWatch=false;
 pengvin_save_watcher_t saves{};
@@ -50,6 +53,13 @@ bool watching=false;
 uintptr_t caller=5;
 vise_status_t bank(void*,U id,vise_native_ctx_v1* d){
     assert(inside);
+    if(id==0x5649534554584C47ULL){
+        assert(d->arg_count==3&&d->args[1]&&d->args[2]==64);
+        const char* word=d->args[0]==0x18da80ad?"Dream":d->args[0]==0xf476ce8c?"Car":nullptr;
+        assert(word);++nameCalls;
+        std::strcpy(reinterpret_cast<char*>(d->args[1]),word);
+        d->return_count=1;d->returns[0]=std::strlen(word);return VISE_OK;
+    }
     if(id==0x5649534543415331ULL){
         assert(garageMode&&d->arg_count==2&&d->args[0]==0x96f2de61);
         auto delta=int64_t(d->args[1]);
@@ -103,6 +113,9 @@ vise_status_t bank(void*,U id,vise_native_ctx_v1* d){
 bool invoke(U id,const U* a,size_t n,U* out,size_t len){
     assert(driving&&len==2);
     switch(id){
+        case 0x2383CE86E9D52467:
+            assert(garageMode&&n==3&&!a[0]&&a[1]==0xc0381474u&&a[2]==arena+0xb00);
+            out[0]=arena+0xbf0;return true;
         case 0x3D12B03B73A11760:case 0xD508CB8181F36F94:
             assert(garageMode&&n==(id==0x3D12B03B73A11760?5u:6u)&&a[0]==arena+0x960&&
                 a[n-4]==1&&!a[n-3]&&a[n-2]==1&&uint32_t(a[n-1])==UINT32_MAX);
@@ -281,11 +294,16 @@ void prepare(pengvin_host_api_t& h){
         if(phoneVisible){
             assert(p->width==512&&p->height==1024&&p->stride==2048);
             paintedRow=-1;
+            auto mintCard=[&](int x){
+                const auto* px=p->pixels+202*p->stride+4*x;
+                return px[0]==160&&px[1]==239&&px[2]==213;
+            };
+            activeOption=int(mintCard(43))+2*int(mintCard(285));
             for(int row=0;row<5;++row){
-                auto* px=p->pixels+(521+65*row)*p->stride+4*36;
-                if(px[0]==8&&px[1]==60&&px[2]==50)paintedRow=row;
+                auto* px=p->pixels+(515+74*row)*p->stride+4*21;
+                if(px[0]==250&&px[1]==249&&px[2]==252)paintedRow=row;
             }
-            assert(p->pixels[0]==8&&p->pixels[1]==60&&p->pixels[2]==50&&p->pixels[3]==255);++pages;
+            assert(p->pixels[0]==37&&p->pixels[1]==34&&p->pixels[2]==41&&p->pixels[3]==255);++pages;
         }else ++hides;
         return true;
     };
@@ -299,13 +317,13 @@ void prepare(pengvin_host_api_t& h){
     };
     h.saves.unwatch=[](uintptr_t,U handle){assert(watching&&handle==912);watching=false;return true;};
     h.native_watch.watch=[](uintptr_t,const pengvin_native_watch_desc_t* d)->U{
-        assert(d->user<56&&((d->user<6||d->user==53||d->user==54)?!!d->post:!!d->pre));
+        assert(d->user<57&&((d->user<6||d->user==53||d->user==54||d->user==56)?!!d->post:!!d->pre));
         if(failSaleWatch&&d->user==55)return 0;
         assert(!watch[d->user].hash);++installedWatches;
         watch[d->user]=*d;return d->user+1;
     };
     h.native_watch.unwatch=[](uintptr_t,U id){
-        assert(id&&id<=56&&watch[id-1].hash);watch[id-1]={};++unwatch;return true;
+        assert(id&&id<=57&&watch[id-1].hash);watch[id-1]={};++unwatch;return true;
     };
     h.events.emit=[](uintptr_t,pengvin_utf8_t topic,pengvin_utf8_t json,uint32_t){
         assert(str(topic)=="vise:register_plugin");
@@ -316,6 +334,9 @@ void prepare(pengvin_host_api_t& h){
         vise.register_tick=[](void*,vise_tick_fn f,void*,vise_handle_t*){dispatch=f;return VISE_OK;};
         vise_plugin_info_v1 info{};
         assert(fn(&vise,&info)==VISE_OK);
+        assert(info.name.data&&info.version.data);
+        assert(std::string(info.name.data,info.name.len)+" "+
+               std::string(info.version.data,info.version.len)==MOD_LABEL);
         return true;
     };
     h.config.register_button=[](uintptr_t,pengvin_utf8_t,pengvin_utf8_t,pengvin_utf8_t,

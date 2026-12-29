@@ -19,7 +19,8 @@ static_assert(sizeof(Part)==8);
 inline bool region(Ptr p,size_t n){
     return p>=65536&&!(p&7)&&p<=UINTPTR_MAX-n;
 }
-template<class Read> int listPrice(Ptr image,Id spec,Read read,int estimate=0,bool* estimated=nullptr,bool unitFee=false,Id kind=buy){
+template<class Read> int listPrice(Ptr image,Id spec,Read read,int estimate=0,bool* estimated=nullptr,bool unitFee=false,Id kind=buy,Ptr* amountAddress=nullptr){
+    if(amountAddress)*amountAddress=0;
     if(estimated)*estimated=false;
     Ptr shop=0,rows=0;
     uint16_t count=0;
@@ -45,7 +46,7 @@ template<class Read> int listPrice(Ptr image,Id spec,Read read,int estimate=0,bo
        !item.count||item.count>16||!region(item.costs,item.count*sizeof(Cost)))return 0;
     Cost costs[16]{};
     if(!read(item.costs,costs,item.count*sizeof(Cost)))return 0;
-    int price=0;
+    int price=0;Ptr location=0;
     for(unsigned i=0;i<item.count;i++){
         const auto& c=costs[i];
         if(c.kind!=kind)continue;
@@ -53,9 +54,11 @@ template<class Read> int listPrice(Ptr image,Id spec,Read read,int estimate=0,bo
         if(price||c.units!=1||c.category!=type||c.count!=1||c.capacity!=1||
            !region(c.parts,sizeof part)||!read(c.parts,&part,sizeof part)||
            part.currency!=dollar||part.amount<(unitFee?1u:100u)||part.amount>100000000)return 0;
-        price=int(part.amount);
+        price=int(part.amount);location=c.parts+offsetof(Part,amount);
     }
     Ptr check=0;
-    return price&&read(image+indexRva,&check,8)&&check==shop&&read(shop+48,&check,8)&&check==rows?price:0;
+    if(!price||!read(image+indexRva,&check,8)||check!=shop||!read(shop+48,&check,8)||check!=rows)return 0;
+    if(amountAddress)*amountAddress=location;
+    return price;
 }
 }

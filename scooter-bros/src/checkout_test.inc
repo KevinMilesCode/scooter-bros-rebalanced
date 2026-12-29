@@ -169,6 +169,24 @@
         put(0x500,0x984750e7u);put(0x504,row);put(0x508,0u);selectEvent();step();
         put(0x500,0xb841988cu);put(0x504,row);put(0x508,0xaf0b18d6u);selectEvent();
     };
+    {
+        // The game's two Choose Name fields change only the display, never
+        // the selected registration or the Request amount.
+        assert(nameCalls==0);
+        put(8,0u);step();choose(0xe15de0a1);openList();
+        put(0xfc,0u);put(0x120,0u);step();choose(0x2550b557);servicePage(false);step();
+        toolRow(3);put(0x310,0xe73ebaecu);step();step();
+        put(0x618,0x18da80adu);put(0x61c,0xf476ce8cu);
+        messages.clear();servicePage(false);step();step();
+        says("action=3 named=1");assert(nameCalls==2&&balance==50000&&!charges);
+        choose(0x728e4b44);put(0x310,0xb05c3242u);messages.clear();
+        for(int i=0;i<6;i++)step();
+        says("VehiclePageV1 record=8");says("named=1");
+        assert(nameCalls==2&&phoneVisible);
+        put(0xd0,999u);messages.clear();step();says("named=0");
+        assert(!charges&&balance==50000);
+        puts("PASS  native Rename returns to the same row, label lookup in VISE tick, picker refresh and no name on wrong registration");
+    }
     for(unsigned row:{1u,2u,3u}){
         cleanReview();toolRow(row);
         assert(word(0x508)==(row==1?0x728e4b44u:0xaf0b18d6u)&&balance==50000);
@@ -292,7 +310,10 @@
     };
     auto direction=[&](unsigned button){padButtons=button;step();padButtons=0;step();};
     deliveryMock=true;openList();choose(0x2550b557);messages.clear();servicePage(false);step();
-    says("choices=1 only=1");choose(0x728e4b44);
+    says("choices=1 only=1");assert(activeOption==1);
+    direction(PENGVIN_PAD_DPAD_RIGHT);assert(activeOption==2);
+    direction(PENGVIN_PAD_DPAD_LEFT);assert(activeOption==1);
+    choose(0x728e4b44);
     balance=100;openList();choose(0x2550b557);servicePage(false);messages.clear();step();step();
     choose(0x07d79629);assert(word(0x508)==0x728e4b44&&balance==100);
     balance=101;

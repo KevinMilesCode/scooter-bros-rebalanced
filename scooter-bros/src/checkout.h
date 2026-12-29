@@ -189,11 +189,13 @@ struct Checkout {
         }
         const bool accept=verified&&ready&&(!price||measured);
         auto state=switched?invoice::preview:failed||(observed&&!verified)?invoice::invalid:
-            shortOfCash(100+distance+fare())?invoice::funds:
             delivery::job.active()&&delivery::job.asIs?invoice::invalid:
+            accept&&shortOfCash(100+distance+fare())?invoice::funds:
             accept?invoice::available:
             elapsed-selected<3?invoice::checking:invoice::invalid;
         invoice::Bill bill{model->title,desc,100,distance,labor,price-labor,state,handset.focused,0,0,canChoose&&!switched,only&&!switched};
+        if(state==invoice::invalid)bill.condition=delivery::job.active()&&delivery::job.asIs?
+            "Another delivery is in progress.":"Reopen the vehicle to check its price.";
         if(garageList::list.duplicates(id.model)){
             bill.vehicleId=id.serial;
             if(!accept){

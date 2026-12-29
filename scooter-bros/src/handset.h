@@ -1,6 +1,12 @@
 #pragma once
 // The original icon and vehicle selector handle discovery, unlocks and
 // ownership. This page takes the place of the service screen on that phone.
+nicknames::Cache labels;
+nicknames::Name vehicleName(const fleet::Vehicle* vehicle){
+    if(!vehicle)return {};
+    return labels.read(vehicle->setup.nameFirst(),vehicle->setup.nameSecond());
+}
+nicknames::Name serviceName(scooter::Identity id);
 struct Handset {
     std::atomic<uint64_t> target{};
     uint64_t handle=0,painted=0;
@@ -44,13 +50,19 @@ struct Handset {
     }
     void stop(){
         hide();
-        if(handle)api->screens.unwatch(api->screens.ctx,handle);
+        if(handle){api->screens.unwatch(api->screens.ctx,handle);labels={};}
         handle=0;target.store(0);renaming=0;serviceRow=0;entered={};namePageSeen=false;
     }
     bool display(uint32_t record,invoice::Bill bill){
         const auto screen=target.load();
         if(!screen||!handle)return false;
         if(focus.onService()&&focus.identity().serial==record){
+            if(bill.state!=invoice::sending){
+                const auto id=focus.identity();
+                bill.nick=serviceName(id);
+                if(id.valid()&&garageList::list.open)
+                    garageList::list.registration(id.model,id,bill.loaded);
+            }
             bill.owner=scooter::designation(focus.field(0xd4/4));
             if(renaming==record&&namePageSeen){highlight(3);renaming=0;namePageSeen=false;}
             bill.actions=sameVehicle(focus.identity())&&focus.field(0x144/4)==0&&focus.field(0x14c/4)==1&&
@@ -71,7 +83,7 @@ struct Handset {
                 // No timer on a ready list. A navigation event, absent assets
                 // or slow/unavailable inventory must never hold up the picker.
                 list.revealed=!record||!bill.count||!api->title_dir.len||record!=list.firstRecord||
-                    (list.announced&&photoReady)||waited>=.65||!focus.listPage();
+                    (list.announced&&photoReady&&!labels.pending)||waited>=.65||!focus.listPage();
                 bill.list.opening=!list.revealed;
                 if(list.revealed){
                     char timing[96];
@@ -93,12 +105,12 @@ struct Handset {
         char line[128];
         if(bill.list.opening)std::snprintf(line,sizeof line,"GarageListV4 opening");
         else if(bill.state==invoice::picker)
-            std::snprintf(line,sizeof line,"VehiclePageV1 record=%u before_delivery=%u position=%u count=%u photo=%d unavailable=%d owner=%c cargo=%d",
+            std::snprintf(line,sizeof line,"VehiclePageV1 record=%u before_delivery=%u position=%u count=%u photo=%d unavailable=%d owner=%c cargo=%d named=%d",
                 serial,bill.total(),bill.position,bill.count,int(bill.list.hasPhoto),int(bill.list.unavailable),
-                bill.owner?bill.owner:'-',int(bill.loaded));
-        else std::snprintf(line,sizeof line,"ServicePageV1 record=%u total=%u state=%u selected=%d choices=%d only=%d action=%d",
+                bill.owner?bill.owner:'-',int(bill.loaded),int(!!bill.nick.text[0]));
+        else std::snprintf(line,sizeof line,"ServicePageV1 record=%u total=%u state=%u selected=%d choices=%d only=%d action=%d named=%d",
             serial,bill.total(),unsigned(bill.state),int(bill.focused),int(bill.choices),int(bill.only),
-            bill.actions?int(bill.actionRow):-1);
+            bill.actions?int(bill.actionRow):-1,int(!!bill.nick.text[0]));
         perf.note(line);
         return true;
     }
@@ -136,13 +148,15 @@ struct Handset {
             if(other)view.names[i]=other->title;
             const bool active=valid&&rawRow==index;
             bool loaded=false;
-            auto* vehicle=list.registration(list.rows[index],active?id:scooter::Identity{},loaded);
+            auto* vehicle=list.registration(list.rows[index],active?id:list.observed[index],loaded);
+            if(vehicle)view.nick[i]=vehicleName(vehicle);
             if(vehicle&&vehicle->site==fleet::Site::personal)
                 view.owners[i]=scooter::designation(vehicle->setup.fields[4]);
             view.loaded[i]=loaded;
             if(active){
                 bill.owner=view.owners[i]=scooter::designation(focus.field(0xd4/4));
                 bill.loaded=loaded;
+                bill.nick=view.nick[i];
                 if(vehicle&&vehicle->site==fleet::Site::impound){
                     bill.condition="Collect at impound lot";view.unavailable=true;
                 }

@@ -10,7 +10,9 @@ void dispatch(void*,double);
 inline vise_status_t start(const vise_host_api_v1* h,vise_plugin_info_v1* p) {
     if(!p||!h||h->size<sizeof(*h)||h->abi_major!=1||h->abi_minor<10||!h->invoke_native||!h->register_tick)
         return VISE_ERR_ABI_MISMATCH;
-    *p={sizeof(*p),1,10,{"Vehicle Ownership",17},{"0.21.11",7},{"",0}};
+    static constexpr char name[]="Vehicle Ownership Rebalanced";
+    static constexpr char version[]="0.23.2";
+    *p={sizeof(*p),1,10,{name,sizeof(name)-1},{version,sizeof(version)-1},{"",0}};
     vise_handle_t handle{};
     if(h->register_tick(h->ctx,dispatch,nullptr,&handle)!=VISE_OK)return VISE_ERR_UNAVAILABLE;
     bridge.store(h);
@@ -39,6 +41,15 @@ inline int wallet(int delta=0){
     if(h->invoke_native(h->ctx,0x5649534543415331ULL,&data)!=VISE_OK||
        data.return_count!=1||data.returns[0]>999999999)return -1;
     return int(data.returns[0]);
+}
+inline uint64_t textLabel(uint32_t key,char* buffer,unsigned size){
+    auto h=bridge.load();
+    if(!h||!inDispatch)return 0;
+    vise_native_ctx_v1 data{};
+    data.size=sizeof data;data.arg_count=3;
+    data.args[0]=key;data.args[1]=uintptr_t(buffer);data.args[2]=size;
+    if(h->invoke_native(h->ctx,0x5649534554584C47ULL,&data)!=VISE_OK||data.return_count!=1)return 0;
+    return data.returns[0];
 }
 inline int balance(){
     auto h=bridge.load();

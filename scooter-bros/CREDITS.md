@@ -1,5 +1,7 @@
 # Sources
 
+The edition, kit and standard model identifiers in src/editions.inc are adapted from Garage Lens, port/editions.h. See LICENSE-Garage-Lens.txt. The Kit Car uses the local VISE catalog mapping. Prices are read from the running game.
+
 The PengVIn C header includes the contributors’ MIT notice. The timing helper comes from the shared local mod workshop.
 
 Adapted scooter_focus.h and the story heap offsets from the local Kerosene 0.14.2 ScooterBros preview (upstream/src/vpreview.cpp, build 1794606036). The probe adds page reporting and caps candidate checks.
@@ -128,3 +130,5 @@ The plate hardware checks reference the slot names in ViceNet’s vehslots.go an
 The three Premium field names were cross-checked against NotHGM’s Save Garage (engine/savekeys.py). The paired runtime record types, phone presentation and BuckMe settlement were verified independently in isolated local copies on title 1.0.2.1. No save editor or game data is distributed.
 
 Chapter 1 uses VISE's published cash interface and wallet path, with its original license in LICENSE-VISE.txt. Coastal Auto Care coordinates were cross-checked against VISE's world POI catalog, ViceHook's interior labels and Leonida Patrol. Flying Cars provided a reference for the phone event layout. The contact sequence, personal Ganado handoff and separate free and paid text IDs were identified on the local game build. No game data or save is included.
+
+NotHGM’s Save Garage documentation in engine/vehiclenames.py and engine/garage.py identifies the NameOptions1 and NameOptions2 save columns and the two vehicle nickname label ranges. The phone reads the game’s own labels through VISE::_GET_TEXT_LABEL. No Save Garage code or word list is included.

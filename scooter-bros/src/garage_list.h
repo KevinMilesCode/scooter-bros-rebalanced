@@ -46,6 +46,10 @@ struct List {
     uint32_t firstRecord=0;
     U warmed=0;
     bool cargo[fleet::Roster::limit]{};
+    void refreshBadges(){
+        badges={};trunk={};inspected=0;announced=false;began=elapsed;
+        std::fill_n(cargo,fleet::Roster::limit,false);
+    }
     void pollBadges(){
         if(!session::handle||session::stale())return;
         fleet::Reader reader;
@@ -79,6 +83,9 @@ struct List {
     }
     U pending=0;
     U pairs[limit]{},items[limit]{},seen[limit]{},rows[limit]{};
+    // Keep the observed identity only for this list, so two copies of
+    // the same model can retain different names once each has had focus.
+    scooter::Identity observed[limit]{};
     unsigned count=0,made=0,queried=0,cursor=0,known=0;
     unsigned hover=limit,divider=limit;
     unsigned displayed()const{return count-unsigned(divider<count);}
@@ -239,6 +246,7 @@ struct List {
         unsigned n=focus.count(),pos=focus.field(0x118/4);
         if(!n||n>limit)return;
         if(count&&count!=n){
+            std::fill_n(observed,limit,scooter::Identity{});
             std::fill_n(seen,limit,U(0));std::fill_n(rows,limit,U(0));assembled=false;divider=limit;known=0;
         }
         count=n;
@@ -252,9 +260,17 @@ struct List {
         }
         cursor=pos;
         if(assembled&&rows[pos]!=id.model){
+            std::fill_n(observed,limit,scooter::Identity{});
             assembled=false;divider=limit;
             std::fill_n(rows,limit,U(0));
         }
+        if(observed[pos].valid()&&(observed[pos].serial!=id.serial||
+           observed[pos].saveKey!=id.saveKey||observed[pos].model!=id.model))
+            std::fill_n(observed,limit,scooter::Identity{});
+        if(observed[pos].serial!=id.serial){
+            for(unsigned i=0;i<n;i++)if(observed[i].serial==id.serial)observed[i]={};
+        }
+        observed[pos]=id;
         seen[pos]=id.model;
         if(!assembled){
             if(separated(n,pos,id.model)||focus.models(readTitle,rows,n))assembled=true;

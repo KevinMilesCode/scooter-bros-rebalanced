@@ -41,10 +41,35 @@ struct Context {
 }
 #include "garage.h"
 namespace shop {
+// The pump uses the same priced caption for fuel and repairs. Ask the
+// game for the plain service name only when the first boxed argument
+// identifies the disabled tune-up. Neither the price nor the fuel text
+// is edited. A malformed argument list leaves the stock caption intact.
+bool plainStationLabel(U hash,const U* a,U* out){
+    constexpr uint32_t priceLabel=0x801c6bfa;
+    if(!out||a[0]||a[1]!=priceLabel||!stationDisabled()||
+       !api->natives.on_script_thread||!api->natives.on_script_thread()||
+       !api->natives.invoke||!stockdb::region(a[2],56))return false;
+    struct Arguments { U type; uint32_t count,capacity,stride,flags; U meta,element,key,price; } list{};
+    static_assert(sizeof(list)==56);
+    if(!readTitle(a[2],&list,sizeof list)||list.count!=2||list.capacity!=2||list.stride!=8||
+       !stockdb::region(list.key,12)||!stockdb::region(list.price,12)||list.key==list.price)return false;
+    uint32_t fee=0,amount=0;
+    if(!readTitle(list.key+8,&fee,4)||fee!=tune||
+       !readTitle(list.price+8,&amount,4)||!amount||amount>999999999)return false;
+    // The literal service label has no price placeholder. The inner
+    // call uses the direct label, so it cannot match priceLabel again.
+    const auto text=invoke(hash,{0,tune,a[2]});
+    if(!text.ok||!text.data.valid()||!text.data.a)return false;
+    out[0]=text.data.a;
+    state.denyStation(4);
+    return true;
+}
 bool pre(uintptr_t index,U hash,const U* a,uint32_t n,U* out){
     if(index<28||index>=28+count||hash!=native[index-28]||!a||!n||session::stale())return false;
     unsigned op=unsigned(index-28);
     if(op<3){
+        if(op==1&&n==3&&plainStationLabel(hash,a,out))return true;
         if(n>=2&&stationDisabled()&&(uint32_t(a[1])==minorText||uint32_t(a[1])==tune))state.denyStation(2);
         return false;
     }

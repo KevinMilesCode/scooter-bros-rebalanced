@@ -1,5 +1,5 @@
     using namespace fixture;
-    assert(unwatch==108&&unwatch==installedWatches);
+    assert(unwatch==110&&unwatch==installedWatches);
     assert(entry(&h,&cb));
     driving=true;active=true;
     auto hit=[&](uintptr_t button){messages.clear();push[button](button,0);step();};
@@ -43,5 +43,5 @@
     #include "checkout_test.inc"
     #include "shop_test.inc"
     #include "registry_test.inc"
-    cb.shutdown(0);assert(unwatch==installedWatches&&unwatch>=162);
+    cb.shutdown(0);assert(unwatch==installedWatches&&unwatch>=165);
     puts("PASS  typed upgrade refusal, repeated attempts, ordinary fees, unrelated $12500, disabled, bad reads, no mod debit or simulation UI");

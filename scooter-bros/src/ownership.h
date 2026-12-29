@@ -20,6 +20,8 @@ static_assert(sizeof(Row)==40&&offsetof(Row,slot)==36);
 struct Setup {
     Word fields[15];
     Word serial()const{return fields[5];}
+    Word nameFirst()const{return fields[6];}
+    Word nameSecond()const{return fields[7];}
     Word key()const{return fields[8];}
     Word parking()const{return fields[3];}
     Word property()const{return fields[10];}

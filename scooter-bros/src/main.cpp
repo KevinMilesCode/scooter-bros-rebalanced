@@ -9,6 +9,7 @@
 #include "invoice.h"
 #include "portraits.h"
 #include "stock.h"
+#include "registration.h"
 #include <cstdarg>
 #include <initializer_list>
 namespace {
@@ -41,9 +42,14 @@ uint32_t physical=0;
 #include "joey.h"
 #include "membership.h"
 #include "checkout.h"
+#include "registration_shop.h"
 #include "route.h"
 #include "schema.h"
 #include "phone.h"
+nicknames::Name serviceName(scooter::Identity id){
+    const auto& lookup=rate.ownership.search;
+    return rate.matches(id)&&lookup.unique()&&lookup.result.matches(id)?vehicleName(&lookup.result):nicknames::Name{};
+}
 #include "registry.h"
 #include "scrap.h"
 #include "resale.h"
@@ -107,6 +113,8 @@ void reset() noexcept {
     tracking=false;
     reportAt=0;wait=0;previous={};drivingPlate={};
     action=None;capture={};rate={};events={};receipt={};schema={};
+    standardFee::state.restore();
+    if(!standardFee::state.pending)standardFee::state={};
     route::gate={};purchase::pending=0;purchase::used=purchase::reported=0;purchase::restart=0;purchase::rejected=false;
     remaining=elapsed=0;
     focus.reset();
@@ -143,7 +151,13 @@ void sample(uint32_t frame,bool trace) noexcept {
         handset.start();
 
     }
-    if(handset.renaming&&focus.page()==0xe73ebaec)handset.namePageSeen=true;
+    if(handset.renaming&&!handset.namePageSeen&&focus.page()==0xe73ebaec){
+        handset.namePageSeen=true;
+        // Re-read the roster on return even if Rename was canceled. Never
+        // infer the chosen name from the highlighted words in the picker.
+        garageList::list.refreshBadges();
+        rate={};
+    }
     if(checkout.address){
         const bool namePage=handset.renaming==checkout.id.serial&&focus.page()==0xe73ebaec&&
             focus.field(0xd0/4)==checkout.id.serial;
@@ -218,6 +232,7 @@ void sample(uint32_t frame,bool trace) noexcept {
 
 void tick(uintptr_t, uint32_t frame, double dt, bool ready) noexcept {
     if(!api->natives.on_script_thread())return;
+    standardFee::state.restore();
     if(!ready||!std::isfinite(dt)||dt<=0||dt>1.){
         if(!ready)handset.hide();
         shop::garage.close();
@@ -263,6 +278,7 @@ void tick(uintptr_t, uint32_t frame, double dt, bool ready) noexcept {
         if(handset.handle)handset.stop();
         delivery::reset();garageList::list={};garageList::opening.clear();receipt={};purchase::rejected=false;
     }else {membership::refund.scan();delivery::tick();joey::tick();checkout.sample();checkout.controls();}
+    standardFee::state.tick();
     report(frame);
     const bool trace=api->config.get_bool(api->config.ctx,recording);
     purchase::flush(trace);
@@ -329,7 +345,10 @@ void bank::dispatch(void*,double){
     bool active=tracking&&!session::stale()&&api->config.get_bool(api->config.ctx,enabled);
     words::sync(active);
     membership::refund.settle(active&&useApp());
-    if(active&&useApp()){checkout.refreshCash();delivery::handoff.money();}
+    if(active&&useApp()){
+        checkout.refreshCash();delivery::handoff.money();
+        if(focus.bound()&&labels.resolve(bank::textLabel))remaining=0;
+    }
     if(active)registry::app.bankTick();
     if(active&&shop::stationDisabled())shop::garage.settle();
     if(active&&api->config.get_bool(api->config.ctx,recording)){
@@ -365,6 +384,6 @@ bool pengvin_mod_entry(const pengvin_host_api_t* h, pengvin_mod_callbacks_t* cb)
     watches(true);
     cb->tick=tick;
     cb->shutdown=shutdown;
-    h->log(h->ctx,PENGVIN_LOG_INFO,PENGVIN_UTF8_LIT(MOD_LABEL " test build ready. Joey, garage payments, Scooter Bros and Premium returns."));
+    h->log(h->ctx,PENGVIN_LOG_INFO,PENGVIN_UTF8_LIT(MOD_LABEL " ready. Joey, garage payments, Scooter Bros and Premium returns."));
     return true;
 }
