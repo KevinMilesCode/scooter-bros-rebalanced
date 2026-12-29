@@ -135,7 +135,7 @@ struct Handset {
         bool unavailable=!valid||!model||!scooter::requestAllowed(section,focus.field(0x130/4),0)||
             focus.field(0x15c/4)!=100||focus.field(0xfc/4)!=raw;
         auto q=pricing::preview(pricing::Location::available,tier,last?last->value:0,INT32_MAX,pricing::Member::standard,0);
-        static constexpr const char* descriptions[]={"Check service options","No repairs needed","Minor damage","Moderate damage","Severe damage","Disabled vehicle","Total rebuild"};
+        static constexpr const char* descriptions[]={"Condition unknown","No repairs needed","Minor damage","Moderate damage","Severe damage","Disabled vehicle","Totaled"};
         invoice::Bill bill{divider?"Your vehicles":model?model->title:"Vehicle",divider?"Select a vehicle to review":unavailable?"Unavailable for delivery":descriptions[unsigned(tier)],
             0,0,uint32_t(q.repair),uint32_t(q.fee),invoice::picker,true,n&&!divider?pos+1:0,n};
         auto& view=bill.list;
@@ -148,7 +148,10 @@ struct Handset {
             if(other)view.names[i]=other->title;
             const bool active=valid&&rawRow==index;
             bool loaded=false;
-            auto* vehicle=list.registration(list.rows[index],active?id:list.observed[index],loaded);
+            const auto identity=active?id:list.observed[index];
+            auto* vehicle=list.registration(list.rows[index],identity,loaded);
+            view.health[i]=index==rawRow&&!active?Damage::unknown:
+                list.condition(vehicle,index);
             if(vehicle)view.nick[i]=vehicleName(vehicle);
             if(vehicle&&vehicle->site==fleet::Site::personal)
                 view.owners[i]=scooter::designation(vehicle->setup.fields[4]);
@@ -157,6 +160,7 @@ struct Handset {
                 bill.owner=view.owners[i]=scooter::designation(focus.field(0xd4/4));
                 bill.loaded=loaded;
                 bill.nick=view.nick[i];
+                if(!unavailable)bill.condition=descriptions[unsigned(view.health[i])];
                 if(vehicle&&vehicle->site==fleet::Site::impound){
                     bill.condition="Collect at impound lot";view.unavailable=true;
                 }

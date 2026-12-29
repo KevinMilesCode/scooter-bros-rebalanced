@@ -29,6 +29,21 @@
     uint64_t hashes[]={0x01a1ae9ab2380f78ULL,0x1226efafee3cce80ULL};
     for(auto model:hashes)for(unsigned k:{41u,42u})assert(!watch[k].pre(k,watch[k].hash,&model,1,nullptr));
     step();says("GarageListV1 rows=2 names=2");const auto hidesAt=hides;
+    // Inspect the pixels the host received. The stock repair amount stays
+    // constant while the verified car changes condition.
+    step();step();step();
+    assert(rowMarker[0]==0xff9847&&rowMarker[1]==0xb7b2bf);
+    health=.93f;step();assert(rowMarker[0]==0xffdc59);
+    health=.42f;step();assert(rowMarker[0]==0xff686f&&markEdge[0]==0xff686f);
+    health=.3f;carDisabled=true;step();assert(rowMarker[0]==0x121015&&markEdge[0]==0xff686f);
+    health=.15f;carTotaled=true;step();assert(rowMarker[0]==0xff686f&&markEdge[0]!=0xff686f);
+    carDisabled=carTotaled=false;
+    health=1;step();assert(rowMarker[0]==0xb7b2bf);
+    put(0xfc,0u);put(0x120,0u);step();assert(rowMarker[0]==0x64e6a4);
+    put(0xfc,295u);step();assert(rowMarker[0]==0xb7b2bf);
+    put(0x120,295u);health=.8478f;step();assert(rowMarker[0]==0xff9847);
+    put(0xd0,999u);step();assert(rowMarker[0]==0xb7b2bf);
+    puts("PASS  picker distinguishes six conditions, missing car, inconsistent records and changed registration");
     put(0xd0,0u);step();assert(phoneVisible&&hides==hidesAt);
     put(0xd0,8u);put(0x130,5u);step();says("unavailable=1");assert(phoneVisible&&hides==hidesAt);
     put(0x130,0u);step();

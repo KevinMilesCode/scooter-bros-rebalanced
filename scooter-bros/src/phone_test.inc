@@ -35,6 +35,7 @@
     prior=bill;bill.nick=cache.read(a,b);assert(!bill.same(prior));
     prior=bill;bill.list.nick[4]=cache.read(b,a);assert(!bill.same(prior));
     prior=bill;bill.list.nick[4]=cache.read(b,a);assert(bill.same(prior));
+    bill.list.health[4]=pricing::Damage::severe;assert(!bill.same(prior));
     bill.state=invoice::funds;assert(bill.compare());
     for(auto s:{invoice::invalid,invoice::checking,invoice::preview,invoice::sending}){
         bill.state=s;assert(!bill.compare());

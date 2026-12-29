@@ -38,6 +38,8 @@ unsigned greyRows=0,fitCalls=0;
 uint32_t mounted[2]={0xd34c67,0xf6f10845};
 unsigned blockedPad=0,blockedEnter=0,presses=0,releases=0;
 int paintedRow=-1;
+uint32_t rowMarker[5]{},markEdge[5]{};
+bool carDisabled=false,carTotaled=false;
 unsigned nameCalls=0;
 int activeOption=0;
 unsigned navBlocks=0,controlTaps=0;uint32_t controlKey=0;
@@ -172,7 +174,7 @@ bool invoke(U id,const U* a,size_t n,U* out,size_t len){
         case 0xF5B05E48C919637E:assert(membershipMock);return true;
         case 0x6F9A64F38E2B40A7:case 0xAD6886E212DF34E0:case 0x5729033625EDA6F2:
         case 0x0522993D57192214:return true;
-        case 0x18AFB44582A4E077:out[0]=wreckMode&&n==2&&a[0]==carId;return true;
+        case 0x18AFB44582A4E077:out[0]=(wreckMode||carTotaled)&&n==2&&a[0]==carId;return true;
         case 0x8F49AC9944BF22DD:
             if(emptySeat)return true;
             [[fallthrough]];
@@ -244,7 +246,7 @@ bool invoke(U id,const U* a,size_t n,U* out,size_t len){
         case 0x6DEF2C9A2589560C:out[0]=0x01A1AE9AB2380F78ULL;return true;
         case 0xDE8970004F3DF5DE:out[0]=modified?321:123;return true;
         case 0xD1F0E9882BD42914:out[0]=a[0]!=carId||carLoaded;return true;
-        case 0xF09D8C864792D64E:out[0]=1;return true;
+        case 0xF09D8C864792D64E:out[0]=!carDisabled;return true;
         case 0x81CC3E91BDEEC47A:case 0xBC4DDF7E6F240053:case 0x92AF6741E1A564CA:
             assert(n==2&&a[0]==carId&&a[1]==4);std::memcpy(out,&health,4);return true;
         default:assert(false);return false;
@@ -301,6 +303,11 @@ void prepare(pengvin_host_api_t& h){
             activeOption=int(mintCard(43))+2*int(mintCard(285));
             for(int row=0;row<5;++row){
                 auto* px=p->pixels+(515+74*row)*p->stride+4*21;
+                auto rgb=[&](int x){
+                    auto* mark=px+4*(x-21);
+                    return (uint32_t(mark[0])<<16)|(uint32_t(mark[1])<<8)|mark[2];
+                };
+                rowMarker[row]=rgb(46);markEdge[row]=rgb(52);
                 if(px[0]==250&&px[1]==249&&px[2]==252)paintedRow=row;
             }
             assert(p->pixels[0]==37&&p->pixels[1]==34&&p->pixels[2]==41&&p->pixels[3]==255);++pages;

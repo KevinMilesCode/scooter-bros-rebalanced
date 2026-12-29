@@ -20,12 +20,14 @@
             messages.clear();step();
             assert(phoneVisible&&paintedRow==(i<2?int(i):i>=size-2?int(i-size+5):2));
             says(("VehiclePageV1 record="+std::to_string(i==real?8u:100u+i)+" ").c_str());
+            assert(rowMarker[paintedRow]==(i==real?0xff9847u:0xb7b2bfu));
             says("before_delivery=0 ");
             says(("position="+std::to_string(i+1)+" count=36 photo=0 unavailable="+std::to_string(i==19)).c_str());
         };
         const auto priorHides=hides;
         for(unsigned i=0;i<size;++i){
             highlight(i);
+            if(i==real+1)assert(rowMarker[3]==0xff9847&&rowMarker[4]==0xb7b2bf);
             if(!i)says(split==size?"rows=36 names=36":"rows=37 names=36");
         }
         for(unsigned i=size-1;i--;)highlight(i);

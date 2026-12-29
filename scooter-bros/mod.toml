@@ -1,5 +1,5 @@
 name = "Vehicle Ownership Rebalanced"
-version = "0.23.2"
+version = "0.23.3"
 author = "KevinMilesCode"
 description = "Choose delivery alone or add repairs in Scooter Bros. Garage prices depend on damage and vehicle value. Fuel stops no longer repair cars. Standard registration fees apply to supported finds."
 library = "libscooter_bros.so"

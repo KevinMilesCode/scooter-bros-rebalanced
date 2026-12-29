@@ -1,18 +1,19 @@
 # Test record
 
-The 0.23.2 candidate uses the 0.23.0 phone and gameplay code. The packaging update adds author metadata and a player guide, and updates the version and startup message. The library exports only the PengVIn entry point. The following results separate tests of the current package from earlier in-game observations.
+Version 0.23.3 adds condition markers to the Scooter Bros vehicle list. The markers use registration data and recent damage readings. They don’t change quotes, payments or delivery eligibility.
 
 ## Current package
 
 Run `./scooter-bros/src/build.sh test` from the repository root to compile the library and run the simulated PengVIn host. The tests use simulated inventory, input, money and save events. No game files or user saves are required.
 
 - **Phone** covers a 36-car list, the group separator, duplicates, input in both directions, blocked delivery, switching services and matching the submitted amount to the displayed selection.
+- **Condition markers** cover all six conditions, a missing vehicle, conflicting readings and a changed registration. The simulated phone checks the rendered marker as the selection moves between two identical models in a 36-car list.
 - **Rename** covers two word fields, redraws, malformed or missing labels, returning to the Rename action and rejecting the wrong registration. All 119 candidate label hashes were found in the local English text bank. The mapping to the live vehicle record still needs verification.
 - **Joey** keeps the same shop and $26,000 vehicle value while the simulated chapter changes. Moderate damage goes from $325 in cash to $650 with BuckMe available. Minor damage after Chapter 1 costs $195.
 - **Payments** cover a changed vehicle or amount, insufficient funds, canceling, a split payment, a failed repair and a single Premium refund. The disabled sales option leaves sale handling with the game.
 - **Packaging** covers compilation, export and dependency checks, discovery, settings persistence and a rebuild from the extracted workshop ZIP. A separate test passed the Linux tarball through the PengVIn installer in a temporary folder. It rejected a corrupted copy, resolved VISE first, left the mod disabled on installation and passed enable, disable and upgrade checks. Download from a live release is a separate check.
 
-The [list](images/vehicles.png), [delivery](images/delivery-only.png), [repair](images/delivery-repair.png) and [refund](images/premium.png) previews use the mod’s own 512 × 1024 phone renderer with sample records. The vehicle photo comes from the installed game. These previews show the layout at full resolution. They do not establish how the phone behaves in a running session.
+The [list](images/vehicles.png), [total loss](images/condition.png), [delivery](images/delivery-only.png), [repair](images/delivery-repair.png) and [refund](images/premium.png) previews use the mod’s own 512 × 1024 phone renderer with sample records. The vehicle photo comes from the installed game. These previews show the layout at full resolution. They do not establish how the phone behaves in a running session.
 
 ## In-game observations on separate story saves
 
@@ -28,7 +29,7 @@ The [list](images/vehicles.png), [delivery](images/delivery-only.png), [repair](
 
 Use a separate manual save. Take note of the vehicle, plate, engine condition, BuckMe and pocket cash before each comparison.
 
-1. **Phone.** Scroll past five cars and through both groups using a physical controller. Check the photo, owner, bag and focus. Choose a nickname in both word slots. Confirm, cancel another change, reload, then reset. Compare two registrations of the same model.
+1. **Phone.** Scroll past five cars and through both groups using a physical controller. Check the photo, owner, bag and focus. Compare a clean car, a damaged car and one with unknown condition. Check the written condition against the marker and verify it stays with the same car as you scroll. Choose a nickname in both word slots. Confirm, cancel another change, reload, then reset. Compare two registrations of the same model.
 2. **Pricing.** For a moderately damaged Granger with $1 distance, verify $101 and $867 on one screen. Switch services twice. Back out without a charge. Order once and compare the balance, damage and visible plate after arrival.
 3. **Premium.** On a member save, Back must leave membership and funds alone. On a disposable copy only, confirm the return, verify one $12,500 deposit, save and reload. Nonmembers should see their vehicle list.
 4. **Story and impound.** Check the first free tutorial repair at Joey’s before a paid visit. Confirm an actual impound blocks delivery until in-person pickup. Switch off **Scooter Bros replacement** for any mission requiring the original app.

@@ -81,11 +81,40 @@ struct List {
         }
         return result;
     }
+    // Use only the roster and condition cache already collected. Matching
+    // a model or a stock dollar amount alone cannot establish damage.
+    Damage condition(const fleet::Vehicle* v,unsigned index)const{
+        const auto& identity=observed[index];
+        if(!v||!v->validPlace()||!v->setup.serial()||v->setup.serial()==UINT32_MAX||
+           !v->setup.key()||v->setup.key()==UINT32_MAX||v->setup.repair()==UINT32_MAX)
+            return Damage::unknown;
+        // The phone can see new damage before the stored record updates.
+        // Keep its last verified repair flag when the highlight moves away.
+        const auto repair=identity.valid()?observedRepair[index]:v->setup.repair();
+        if(repair==UINT32_MAX)return Damage::unknown;
+        Damage measured=Damage::unknown;
+        for(const auto& sample:recent.rows){
+            const auto& car=sample.car;
+            if(sample.time>elapsed||elapsed-sample.time>300||!car.linked()||
+               !car.link.matches(v->inventory,v->row.guid.words))continue;
+            if(car.model!=rows[index]||(identity.valid()&&car.item!=identity.variant)||
+               car.tier==Damage::unknown||(measured!=Damage::unknown&&car.tier!=measured))
+                return Damage::unknown;
+            measured=car.tier;
+        }
+        // Never label a car healthy while a repair or a contrary reading
+        // is present. The title can update its two records on different ticks.
+        if(repair)return measured==Damage::clean?Damage::unknown:measured;
+        if(v->setup.repair()||(measured!=Damage::unknown&&measured!=Damage::clean))
+            return Damage::unknown;
+        return Damage::clean;
+    }
     U pending=0;
     U pairs[limit]{},items[limit]{},seen[limit]{},rows[limit]{};
     // Keep the observed identity only for this list, so two copies of
     // the same model can retain different names once each has had focus.
     scooter::Identity observed[limit]{};
+    uint32_t observedRepair[limit]{}; // read only while observed[i] is valid
     unsigned count=0,made=0,queried=0,cursor=0,known=0;
     unsigned hover=limit,divider=limit;
     unsigned displayed()const{return count-unsigned(divider<count);}
@@ -271,6 +300,8 @@ struct List {
             for(unsigned i=0;i<n;i++)if(observed[i].serial==id.serial)observed[i]={};
         }
         observed[pos]=id;
+        const auto repair=focus.field(0x120/4);
+        observedRepair[pos]=focus.field(0xfc/4)==repair?repair:UINT32_MAX;
         seen[pos]=id.model;
         if(!assembled){
             if(separated(n,pos,id.model)||focus.models(readTitle,rows,n))assembled=true;

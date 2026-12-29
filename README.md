@@ -1,7 +1,7 @@
 # Vehicle Ownership Rebalanced
 
 - **Scooter Bros** lets you compare two prices before ordering an eligible car. Choose delivery as-is or pay for repairs on the way.
-- **My vehicles** shows photos, nicknames, owner initials and stored items. Impounded cars require pickup in person.
+- **My vehicles** shows photos, nicknames, condition, owner initials and cargo. Impounded cars require pickup in person.
 - **Garage repairs** cost more for valuable cars and serious damage. Drive to the shop to save the 20% repair service fee. Gas stations sell fuel only.
 - **Joey** charges half price in cash after the free story repair in Chapter 1. His deliveries preserve damage on verified trucks and can bring a wreck back just running.
 - **Premium** members can return their membership for $12,500 in BuckMe or back out and keep it.
@@ -16,11 +16,13 @@
 
 | Choose your vehicle | Delivery only · $101 | Delivery + repair · $867 |
 | :---: | :---: | :---: |
-| [![Vehicle picker showing the Granger nicknamed Dream Car, with Jason and cargo badges](docs/images/vehicles.png)](docs/images/vehicles.png) | [![Delivery only selected for $101 with existing damage retained](docs/images/delivery-only.png)](docs/images/delivery-only.png) | [![Delivery and repair selected for $867 including a $638 garage bill and $128 service fee](docs/images/delivery-repair.png)](docs/images/delivery-repair.png) |
+| [![Vehicle list showing moderate damage, Jason’s initial and a cargo badge on the Granger nicknamed Dream Car](docs/images/vehicles.png)](docs/images/vehicles.png) | [![Delivery only selected for $101 with existing damage retained](docs/images/delivery-only.png)](docs/images/delivery-only.png) | [![Delivery and repair selected for $867 including a $638 garage bill and $128 service fee](docs/images/delivery-repair.png)](docs/images/delivery-repair.png) |
 
 *Phone previews rendered by the mod with a sample Granger. Select an image to see the full screen.*
 
-Open **Scooter Bros**, choose your car and leave **Request** highlighted. Press **Left** to keep the damage or **Right** to include repairs. Both totals include delivery. Confirm once to pay through BuckMe.
+**Check the condition beside each car.** Green means no repairs are needed. Yellow, orange and red dots mean minor, moderate and severe damage. A [warning triangle means disabled, a red X means totaled and a gray dash means unknown](docs/images/condition.png). Highlight an available car to read its condition under the photo.
+
+Choose your car and leave **Request** highlighted. Press **Left** to keep the damage or **Right** to include repairs. Both totals include delivery. Confirm once to pay through BuckMe.
 
 In this example the trip costs $100 plus $1 for distance. The garage would charge $638 for moderate damage. Having Scooter Bros repair it adds a 20% service fee of $128. **Drive it to the shop yourself to save the fee.**
 
@@ -71,7 +73,7 @@ Find **Vehicle Ownership Rebalanced** in **Browse**, choose **Install** and enab
 
 ### Manual install
 
-1. Get the **scooter-bros-0.23.2-linux-x86_64.tar.gz** package from [Releases](https://github.com/KevinMilesCode/scooter-bros-rebalanced/releases). GitHub’s automatic source archives require a build.
+1. Get the **scooter-bros-0.23.3-linux-x86_64.tar.gz** package from [Releases](https://github.com/KevinMilesCode/scooter-bros-rebalanced/releases). GitHub’s automatic source archives require a build.
 2. Close the game and PengVIn. Back up the old mod folder outside the mods directory. Extract the entire `scooter-bros` folder to `~/.local/share/PengVIn/mods/` or your custom mods directory.
 3. Check that `mod.toml` and `libscooter_bros.so` sit directly in `mods/scooter-bros/`. Enable **VISE** and **Vehicle Ownership Rebalanced** in PengVIn.
 
@@ -79,7 +81,7 @@ Find **Vehicle Ownership Rebalanced** in **Browse**, choose **Install** and enab
 
 In game, open **Pause → PengVIn → Mods → Vehicle Ownership Rebalanced**. You can switch phone delivery, shop repairs, registration fees and damage-based sales independently. **Damage estimates** shows changes while driving and **Estimate current repair** gives a one-time comparison. [See the defaults, diagnostic logs and removal instructions.](scooter-bros/README.md#settings-and-recovery)
 
-**Known limits.** Individual dents can look different after delivery. The refreshed phone and saved nicknames have passed simulated tests and still need in-game verification. Physical controller input, the first free repair and pickup from an actual impound are also outstanding. If a mission needs the original phone app, switch off **Scooter Bros replacement** and reopen it.
+**Known limits.** Individual dents can look different after delivery. The refreshed phone, condition markers and saved nicknames have passed simulated tests. In-game checks are still pending for those features, general customization shops, physical controller input, the first free repair and pickup from an actual impound. If a mission needs the original phone app, switch off **Scooter Bros replacement** and reopen it.
 
 ## Support
 

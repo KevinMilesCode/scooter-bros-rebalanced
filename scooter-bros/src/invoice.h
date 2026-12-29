@@ -6,6 +6,7 @@
 #include <cstring>
 #include <algorithm>
 #include "nickname.h"
+#include "quote.h"
 namespace invoice {
 extern "C" {
 struct cairo;struct surface;
@@ -66,11 +67,13 @@ struct Window {
     unsigned top=0;
     bool unavailable=false,hasPhoto=false,garage=false,opening=false;
     nicknames::Name nick[5]{};
+    pricing::Damage health[5]{};
     bool same(const Window& b)const{
         if(opening||b.opening)return opening==b.opening;
         return model==b.model&&top==b.top&&unavailable==b.unavailable&&hasPhoto==b.hasPhoto&&garage==b.garage&&
             std::equal(owners,owners+5,b.owners)&&std::equal(loaded,loaded+5,b.loaded)&&
-            std::equal(names,names+5,b.names)&&std::equal(nick,nick+5,b.nick);
+            std::equal(names,names+5,b.names)&&std::equal(nick,nick+5,b.nick)&&
+            std::equal(health,health+5,b.health);
     }
 };
 struct Bill {
@@ -183,6 +186,25 @@ struct Canvas {
             end-=44;
         }
     }
+    // One fixed column. The selected car always has a text description too.
+    void healthMark(int x,int y,pricing::Damage value){
+        using pricing::Damage;
+        constexpr Pixel red=0xff686f;
+        switch(value){
+            case Damage::clean:    circle(x,y,9,0x64e6a4);break;
+            case Damage::cosmetic: circle(x,y,9,0xffdc59);break;
+            case Damage::moderate: circle(x,y,9,0xff9847);break;
+            case Damage::severe:   circle(x,y,9,red);break;
+            case Damage::disabled:
+                color(red);cairo_move_to(c,x,y-13);cairo_line_to(c,x+13,y+10);
+                cairo_line_to(c,x-13,y+10);cairo_close_path(c);cairo_fill(c);
+                box(x-2,y-5,4,8,page,1);circle(x,y+6,2,page);break;
+            case Damage::totaled:
+                stroke(x-8,y-8,x+8,y+8,6,red);stroke(x-8,y+8,x+8,y-8,6,red);break;
+            case Damage::unknown:
+                box(x-9,y-2,18,4,0xb7b2bf,2);break;
+        }
+    }
     void selection(const Bill& b){
         type(b.list.garage?"Garage":"My vehicles",
             24,120,28,ink,317);
@@ -211,9 +233,10 @@ struct Canvas {
         }
         type(b.title,40,411,27,ink,b.vehicleId?251:432);
         idTag(b.vehicleId,411);
-        const Pixel status=b.list.unavailable?warning:mint;
-        circle(46,438,5,status);
-        type(b.condition,62,446,24,status,409,0,false);
+        const unsigned slot=b.position-1-b.list.top;
+        if(slot<5&&!b.list.unavailable)healthMark(46,438,b.list.health[slot]);
+        else circle(46,438,5,warning);
+        type(b.condition,67,446,24,b.list.unavailable?warning:mint,403,0,false);
         const int shown=int(std::min(5u,b.count-b.list.top));
         for(int i=0;i<shown;++i){
             const int y=482+74*i;
@@ -223,7 +246,8 @@ struct Canvas {
             int end=445;
             badges(end,y+33,b.list.owners[i],b.list.loaded[i],current?focusFill:panel);
             const char* label=b.list.nick[i].text[0]?b.list.nick[i].text:b.list.names[i];
-            type(label?label:"Vehicle",40,y+42,27,current?mint:ink,end-46,0,current);
+            healthMark(46,y+33,b.list.health[i]);
+            type(label?label:"Vehicle",68,y+42,27,current?mint:ink,end-74,0,current);
             if(current)chevron(457,y+33,mint);
         }
         if(b.count>5){

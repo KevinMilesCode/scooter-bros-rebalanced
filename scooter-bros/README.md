@@ -1,4 +1,4 @@
-# Vehicle Ownership Rebalanced 0.23.2
+# Vehicle Ownership Rebalanced 0.23.3
 
 *Make vehicle ownership matter.*
 
@@ -17,6 +17,10 @@ Enable VISE and **Vehicle Ownership Rebalanced** in PengVIn. Start the game and 
 ## Getting your car back
 
 Open **Scooter Bros** on the in-game phone. The list follows the game's order. **J** and **L** identify Jason and Lucia. The bag indicates stored items. A shared or unverified vehicle may have no letter. The model appears under the photo even when the car has a nickname. For duplicate models, compare the vehicle IDs and highlight each row so the app can match it to its registration.
+
+**Condition markers** appear beside each car. Green means no repairs are needed. Yellow, orange and red dots mean minor, moderate and severe damage. A red warning triangle means disabled and a red X means totaled. Highlight an available car to read its condition below the photo.
+
+A gray dash means the app cannot verify the condition. This can happen after loading a save, when two cars share a model, or when a damaged car has no recent reading. The app never estimates severity from the original repair price.
 
 Choose a car and check the quote. **Request** starts highlighted. On an eligible damaged car, press **Left** or **Right** before confirming.
 
@@ -100,7 +104,7 @@ Empty the trunk and check the name, price and slot before confirming a sale. If 
 
 Avoid running multiple mods that replace the same phone screen, vehicle service or shop checkout. There are no extra hotkeys. If a problem occurs, cancel any open transaction. Disable the mod in PengVIn and restart. To uninstall, close both programs and move the scooter-bros folder outside the active mods directory. To restore a previous build, replace it with your backup. Restore your earlier story save to undo a saved purchase, sale or Premium return.
 
-The updated phone layout and saved nicknames have passed simulated tests. They still need an in-game check, along with a physical controller, the first free Joey visit and pickup from an actual impound. Individual crash deformation can change on delivery.
+The updated phone layout, condition markers and saved nicknames have passed simulated tests. In-game checks are still needed for these features, general customization shop menus, a physical controller, the first free Joey visit and pickup from an actual impound. Individual crash deformation can change on delivery.
 
 For support, open an issue in the official GitHub repository. Include the mod, game, PengVIn and VISE versions, your chapter, the vehicle, the service and the displayed and charged prices. Share only relevant log lines. Omit saves, account details and personal paths.
 
