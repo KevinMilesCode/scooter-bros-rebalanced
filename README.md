@@ -1,6 +1,12 @@
 # Vehicle Ownership Rebalanced
 
-**Get your car back now. Fix it when you can afford to.** Scooter Bros lets you order an eligible damaged vehicle as it is or pay to have it repaired on the way. Garages charge by vehicle value and damage. Gas stations sell fuel only.
+- **Scooter Bros** lets you compare two prices before ordering an eligible car. Choose delivery as-is or pay for repairs on the way.
+- **My vehicles** shows photos, nicknames, owner initials and stored items. Impounded cars require pickup in person.
+- **Garage repairs** cost more for valuable cars and serious damage. Drive to the shop to save the 20% repair service fee. Gas stations sell fuel only.
+- **Joey** charges half price in cash after the free story repair in Chapter 1. His deliveries preserve damage on verified trucks and can bring a wreck back just running.
+- **Premium** members can return their membership for $12,500 in BuckMe or back out and keep it.
+- **Registration** costs the standard model fee for 67 discounted special editions. Free gifts stay free.
+- **Optional damage-based sales** deduct repair costs on supported shop menus and pay $250 for verified wrecks. This setting starts off. Dialogue sales stay unchanged.
 
 [Releases](https://github.com/KevinMilesCode/scooter-bros-rebalanced/releases) · [Install](#install) · [Repair prices](scooter-bros/README.md#what-sets-the-price) · [Already have Premium?](#already-have-premium) · [Settings](scooter-bros/README.md#settings-and-recovery) · [Build and test](#build-from-source)
 

@@ -32,7 +32,8 @@ Use a separate manual save. Take note of the vehicle, plate, engine condition, B
 2. **Pricing.** For a moderately damaged Granger with $1 distance, verify $101 and $867 on one screen. Switch services twice. Back out without a charge. Order once and compare the balance, damage and visible plate after arrival.
 3. **Premium.** On a member save, Back must leave membership and funds alone. On a disposable copy only, confirm the return, verify one $12,500 deposit, save and reload. Nonmembers should see their vehicle list.
 4. **Story and impound.** Check the first free tutorial repair at Joey’s before a paid visit. Confirm an actual impound blocks delivery until in-person pickup. Switch off **Scooter Bros replacement** for any mission requiring the original app.
-5. **Recovery.** If an amount changes unexpectedly, a plate disappears or a payment is unconfirmed, stop and return to the earlier save. Do not submit the same payment again.
+5. **General mod shops.** Visit a vehicle customization shop outside the Pay ’n’ Spray chain, Joey’s garage and the two dialogue-sale shops. First record which services it offers with the mod off, using a clean car and a damaged one. If it offers repairs, repeat with the mod on. Compare the quote, cancel without paying, then confirm once and verify the actual debit and repair. Check upgrades and resprays still work. Compare any registration and menu-based sale options separately. Repeat for each distinct menu layout.
+6. **Recovery.** If an amount changes unexpectedly, a plate disappears or a payment is unconfirmed, stop and return to the earlier save. Do not submit the same payment again.
 
 [Player guide](../scooter-bros/README.md) · [Back to the overview](../README.md)
 
