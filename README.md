@@ -1,20 +1,16 @@
 # Vehicle Ownership Rebalanced
 
-- **Buy a car or motorcycle in Carma.** Compare 154 models, choose a color and park a new vehicle in a garage you own.
-- **Give each car its own history.** See clean and street registrations in Scooter Bros. A patrol with a clear view of your rear plate can flag a street registration.
-- **Earn Carma Premium together.** Jason and Lucia share a $1 million spending goal. Unlock two rare supercars and 15% off the rest.
-- **Get a buyback quote.** Return a parked Carma purchase for up to 70% of what you paid.
-- **Choose delivery only or add repairs.** See the damage and the full BuckMe charge before you call Scooter Bros.
-- **Pay for repairs by model and damage.** Fuel stops sell fuel only. Joey gives a Chapter 1 discount after the first free repair.
-- **Pay standard registration fees on 67 discounted finds.** Damage deductions on supported shop sales are optional and off by default.
+Park two Dominators side by side, one you bought through Carma and one you picked up off the street. They might look identical, but their registrations are different. A patrol car behind you can flag the street registration. Buying the other Dominator won’t clear it.
+
+In **Carma**, you can compare 154 cars and motorcycles, pick a color and choose a garage. Change your mind and you can sell a parked purchase back for up to 70% of what you paid. Jason and Lucia share progress toward Carma Premium, a 15% discount and two rare supercars.
+
+When you call **Scooter Bros**, you’ll see what it costs to bring the car back as it is and what it costs to fix it first. If it still runs, driving it to the shop yourself saves the service fee.
 
 [Install](#install) · [Player guide](scooter-bros/README.md) · [Repair prices](scooter-bros/README.md#what-sets-the-price) · [Test record](docs/PLAYTEST.md) · [Terms](LICENSE)
 
 **V2 · 0.24.3**  ·  Story mode 1.0.2.1  ·  Linux x86-64  ·  PengVIn ABI 1.10  ·  VISE
 
 ## Carma
-
-*A clean record. For your car.*
 
 [![Carma showroom with a featured vehicle, prices and categories](docs/images/carma.png)](docs/images/carma.png)
 
@@ -34,7 +30,7 @@ Choose a free bay in a purchased garage and pay in full with BuckMe. You can bro
 | :---: | :---: |
 | [![Checkout shows the tax breakdown, garage and remaining balance](docs/images/checkout.png)](docs/images/checkout.png) | [![Completed purchase with garage, bay and amount paid](docs/images/receipt.png)](docs/images/receipt.png) |
 
-**Carma Premium** counts every completed order in the same story save, including repeats and cars you sell back. After $1 million, the next order gets the member price. [The Zorrusso and Thrax](docs/images/rare-models.png) unlock at $1,800,000 and $1,950,000. Your BuckMe limit still applies. [How loyalty and buybacks work](scooter-bros/README.md#carma)
+**Carma Premium** counts every completed order in the same story save, including repeats and cars you sell back. Spend $1 million and you’ll save 15% on ordinary listings from your next order on. [The Zorrusso and Thrax](docs/images/rare-models.png) unlock at $1,800,000 and $1,950,000. Your BuckMe limit still applies. [How loyalty and buybacks work](scooter-bros/README.md#carma)
 
 ### Returning a car
 
